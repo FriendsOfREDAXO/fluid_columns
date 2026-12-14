@@ -74,6 +74,49 @@
         if (move) move.before(group); else options.append(group);
     };
 
+    // Spaltenzuordnung („→ Spalte N“, „Aus den Spalten lösen“) als ein Dropdown statt einzelner Knöpfe.
+    // In den Spalten stehen die Knöpfe schon im „⋯“-Menü (compact), dort bleibt es dabei.
+    const colMenus = () => {
+        document.querySelectorAll('.rex-panel-options').forEach((options) => {
+            const buttons = [...options.querySelectorAll('.fc-be-col')].filter((b) => !b.closest('.dropdown-menu'));
+            if (!buttons.length) return;
+            const text = buttons[0].dataset.fcColmenu || 'Spalte';
+            const group = document.createElement('div');
+            group.className = 'btn-group btn-group-xs fc-be-more fc-be-colmenu';
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'btn btn-default dropdown-toggle';
+            toggle.setAttribute('data-toggle', 'dropdown');
+            toggle.setAttribute('aria-haspopup', 'true');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.innerHTML = '<i class="rex-icon fa-columns" aria-hidden="true"></i> <span></span> <span class="caret"></span>';
+            toggle.querySelector('span').textContent = text;
+            const menu = document.createElement('ul');
+            menu.className = 'dropdown-menu dropdown-menu-right';
+            const first = buttons[0].closest('.btn-group');
+            buttons.forEach((btn) => {
+                const label = btn.querySelector('.sr-only');
+                if (label) {
+                    // nur Symbol („Aus den Spalten lösen“): im Menü mit Text und abgesetzt
+                    const span = document.createElement('span');
+                    span.textContent = ' ' + label.textContent.trim();
+                    label.remove();
+                    btn.append(span);
+                    const divider = document.createElement('li');
+                    divider.className = 'divider';
+                    divider.setAttribute('role', 'separator');
+                    menu.append(divider);
+                }
+                const item = document.createElement('li');
+                item.append(btn);
+                menu.append(item);
+            });
+            group.append(toggle, menu);
+            if (first?.isConnected && first.parentNode) first.before(group); else options.append(group);
+            options.querySelectorAll('.btn-group').forEach((g) => { if (!g.children.length) g.remove(); });
+        });
+    };
+
     // bloecks mit Ablageflächen: bloecks zieht auch in, aus und zwischen den Spalten – dann kein eigenes Ziehen
     const zones = () => !!(window.rex?.bloecks?.enable_drag_drop && rex.bloecks.dropzones && rex.fluid_columns_bloecks_groups !== false && !document.getElementById('REX_FORM'));
     const wrapperOf = (li) => li.closest('li.bloecks-dragdrop, li.fc-be-nodrag');
@@ -542,6 +585,7 @@
             requestAnimationFrame(() => window.scrollTo(0, +y));
         }
         apply();
+        colMenus();
         dialog();
     };
     if (window.jQuery) {

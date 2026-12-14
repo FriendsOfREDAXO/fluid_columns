@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Spaltenzuordnung im Block-Menü als ein Dropdown „Spalte ▾“ statt einzelner Knöpfe „→ Spalte 1/2/3“ und „Aus den Spalten lösen“ – spart Platz in der Werkzeugleiste. In der Spalten-Ansicht stehen die Einträge wie bisher im „⋯“-Menü
+
 ## 1.0.0-beta3
 
 - Einfügen mit bloecks „Darüber“/„Darunter“: Der Block übernimmt die Spalte des Zielblocks – über oder unter einem Block außerhalb der Spalten bleibt er außerhalb, unter einem Spalten-Block landet er in dessen erster Spalte
