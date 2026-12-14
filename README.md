@@ -173,6 +173,11 @@ Statt einfacher Felder geht natürlich auch MForm oder ein eigenes Formular. Wic
 
 ## Umstieg von Gridblock
 
+> **Nur reines Gridblock.** Die Einstellungen des Gridblock-Plugins **contentsettings** werden nicht übernommen.
+> Ist das Plugin installiert, aber in keinem Gridblock genutzt, ist das kein Problem. Sobald ein Gridblock
+> Inhaltseinstellungen hat, bricht der Probelauf mit einer Meldung pro Block ab. Diese Einstellungen dann vorher
+> zurücksetzen oder ins Spalten-Modul übertragen (siehe [Spalten-Modul erweitern](#spalten-modul-erweitern-section-container-)).
+
 ```bash
 bin/console fluid_columns:migrate-gridblock            # Probelauf: was würde umgestellt
 bin/console fluid_columns:migrate-gridblock --run      # umstellen und Ausgabe vorher/nachher vergleichen
