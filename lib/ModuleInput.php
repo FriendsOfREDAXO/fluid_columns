@@ -1,6 +1,6 @@
 <?php
 
-namespace KLXM\FluidColumns;
+namespace FriendsOfRedaxo\FluidColumns;
 
 use rex_escape;
 use rex_i18n;

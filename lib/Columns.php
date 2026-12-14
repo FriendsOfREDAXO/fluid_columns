@@ -1,6 +1,6 @@
 <?php
 
-namespace KLXM\FluidColumns;
+namespace FriendsOfRedaxo\FluidColumns;
 
 use rex;
 use rex_article_cache;

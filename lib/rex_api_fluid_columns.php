@@ -1,8 +1,8 @@
 <?php
 
-use KLXM\FluidColumns\Columns;
-use KLXM\FluidColumns\Layout;
-use KLXM\FluidColumns\Presets;
+use FriendsOfRedaxo\FluidColumns\Columns;
+use FriendsOfRedaxo\FluidColumns\Layout;
+use FriendsOfRedaxo\FluidColumns\Presets;
 
 /**
  * Backend: Spalte eines Blocks wechseln, aus den Spalten lösen, Blöcke und ganze Layouts verschieben,

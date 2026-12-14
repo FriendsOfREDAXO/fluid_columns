@@ -10,6 +10,8 @@
 - Mitgelieferte Raster für neue Installationen mit 12er-Grid (`fc-span-N`); vorhandene Raster bleiben bei einem Update
   unverändert
 - Neue Spalte `fluid_widths` am Slice (update.php legt sie an)
+- Jetzt ein AddOn von Friends Of REDAXO, Nachfolger von slice_columns. Namespace `FriendsOfRedaxo\FluidColumns`
+  (vorher `KLXM\FluidColumns` – Ein- und Ausgabe des Spalten-Moduls aus beta1 entsprechend anpassen)
 - Sicherheit: Alle Aktionen der API (Spalte wechseln, verschieben, Breiten) prüfen jetzt das CSRF-Token
 
 ## 1.0.0-beta1

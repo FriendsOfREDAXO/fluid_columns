@@ -1,9 +1,9 @@
 <?php
 
-namespace KLXM\FluidColumns\Command;
+namespace FriendsOfRedaxo\FluidColumns\Command;
 
-use KLXM\FluidColumns\Columns;
-use KLXM\FluidColumns\Presets;
+use FriendsOfRedaxo\FluidColumns\Columns;
+use FriendsOfRedaxo\FluidColumns\Presets;
 use rex;
 use rex_article_cache;
 use rex_article_content;

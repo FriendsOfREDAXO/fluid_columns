@@ -1,6 +1,6 @@
 <?php
 
-namespace KLXM\FluidColumns;
+namespace FriendsOfRedaxo\FluidColumns;
 
 use rex;
 use rex_article_content_base;
@@ -10,7 +10,7 @@ use rex_extension_point;
 /**
  * Ausgabe des Moduls „Spalten“: sammelt die Blöcke seiner Spalten und setzt sie in das Raster.
  *
- *     Modulausgabe: <?php echo \KLXM\FluidColumns\Layout::output($this); ?>
+ *     Modulausgabe: <?php echo \FriendsOfRedaxo\FluidColumns\Layout::output($this); ?>
  */
 final class Layout
 {

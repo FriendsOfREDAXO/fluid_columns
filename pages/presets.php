@@ -1,6 +1,6 @@
 <?php
 
-use KLXM\FluidColumns\Presets;
+use FriendsOfRedaxo\FluidColumns\Presets;
 
 $usage = Presets::usage();
 

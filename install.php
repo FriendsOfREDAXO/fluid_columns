@@ -1,7 +1,7 @@
 <?php
 
-use KLXM\FluidColumns\Columns;
-use KLXM\FluidColumns\Presets;
+use FriendsOfRedaxo\FluidColumns\Columns;
+use FriendsOfRedaxo\FluidColumns\Presets;
 
 /** @var rex_addon $this */
 
@@ -15,8 +15,8 @@ rex_sql_table::get(rex::getTable('article_slice'))
 // Modul „Spalten“ (Schlüssel fluid_columns_layout): beim ersten Mal anlegen. Ein vorhandenes Modul bleibt, wie es ist –
 // es darf im Projekt erweitert werden (eigene Felder ab REX_VALUE[2], z. B. für Section oder Container).
 // Nur leere Ein- oder Ausgaben werden mit dem Standard gefüllt.
-$input = "<?php echo \\KLXM\\FluidColumns\\ModuleInput::render('REX_VALUE[1]'); ?>\n";
-$output = "<?php echo \\KLXM\\FluidColumns\\Layout::output(\$this); ?>\n";
+$input = "<?php echo \\FriendsOfRedaxo\\FluidColumns\\ModuleInput::render('REX_VALUE[1]'); ?>\n";
+$output = "<?php echo \\FriendsOfRedaxo\\FluidColumns\\Layout::output(\$this); ?>\n";
 
 $sql = rex_sql::factory();
 $sql->setQuery('SELECT id, input, output FROM ' . rex::getTable('module') . ' WHERE `key` = ?', [Columns::MODULE_KEY]);

@@ -1,7 +1,7 @@
 package: fluid_columns
 version: '1.0.0-beta2'
-author: KLXM
-supportpage: https://github.com/KLXM/fluid_columns
+author: Friends Of REDAXO
+supportpage: https://github.com/FriendsOfREDAXO/fluid_columns
 name: 'fluid_columns (Spalten mit echten Modulen)'
 
 requires:
@@ -26,4 +26,8 @@ page:
             icon: rex-icon fa-book
 
 console_commands:
-    fluid_columns:migrate-gridblock: KLXM\FluidColumns\Command\MigrateGridblock
+    fluid_columns:migrate-gridblock: FriendsOfRedaxo\FluidColumns\Command\MigrateGridblock
+
+installer_ignore:
+    - .git
+    - .github

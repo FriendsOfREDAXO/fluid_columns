@@ -1,6 +1,6 @@
 <?php
 
-use KLXM\FluidColumns\Columns;
+use FriendsOfRedaxo\FluidColumns\Columns;
 
 /** @var rex_addon $this */
 

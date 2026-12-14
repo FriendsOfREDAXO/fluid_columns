@@ -1,9 +1,9 @@
 <?php
 
-use KLXM\FluidColumns\Backend;
-use KLXM\FluidColumns\Bloecks;
-use KLXM\FluidColumns\Layout;
-use KLXM\FluidColumns\ModuleInput;
+use FriendsOfRedaxo\FluidColumns\Backend;
+use FriendsOfRedaxo\FluidColumns\Bloecks;
+use FriendsOfRedaxo\FluidColumns\Layout;
+use FriendsOfRedaxo\FluidColumns\ModuleInput;
 
 /** @var rex_addon $this */
 

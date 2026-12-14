@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/banner-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/banner.png" alt="fluid_columns – Spalten mit echten Modulen für REDAXO 5">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/banner-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/banner.png" alt="fluid_columns – Spalten mit echten Modulen für REDAXO 5">
 </picture>
 
 # fluid_columns – Spalten mit echten Modulen für REDAXO 5
@@ -9,8 +9,8 @@ Ein Block „Spalten“, in dessen Spalten ganz normale Module stehen: Text, Bil
 Gebaut nach dem Prinzip des Spalten-Moduls aus [fluid](https://github.com/KLXM/fluid) – **für REDAXO 5, ohne fluid**.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/spalten-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/spalten.png" alt="Backend: zwei Spalten-Blöcke in der Spaltenansicht, die Blöcke stehen nebeneinander in ihren Spalten" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/spalten-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/spalten.png" alt="Backend: zwei Spalten-Blöcke in der Spaltenansicht, die Blöcke stehen nebeneinander in ihren Spalten" width="720">
 </picture>
 
 ## Wie es funktioniert
@@ -50,16 +50,16 @@ Spalten-Block wechselt auf **„Untereinander“**: Die Blöcke stehen dann eing
 Kante und dem Hinweis „Spalte 2 von 2“. Die Wahl merkt sich der Browser.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/untereinander-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/untereinander.png" alt="Ansicht Untereinander: Blöcke eingerückt unter dem Spalten-Block mit dem Hinweis Spalte 1 von 2" width="560">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/untereinander-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/untereinander.png" alt="Ansicht Untereinander: Blöcke eingerückt unter dem Spalten-Block mit dem Hinweis Spalte 1 von 2" width="560">
 </picture>
 
 In der Spaltenansicht erscheint die Werkzeugleiste eines Blocks erst beim Überfahren (oder per Tastatur). Seltene
 Aktionen – Spalte wechseln, aus den Spalten lösen, kopieren, ausschneiden, löschen – liegen im Menü **⋯**.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/menue-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/menue.png" alt="Werkzeugleiste eines Blocks in einer Spalte mit geöffnetem Menü" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/menue-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/menue.png" alt="Werkzeugleiste eines Blocks in einer Spalte mit geöffnetem Menü" width="720">
 </picture>
 
 Bearbeiten und Hinzufügen in einer Spalte öffnen sich **als Dialog über den Spalten**. Die Spalten bleiben dabei
@@ -67,8 +67,8 @@ nebeneinander stehen. Alle Widgets funktionieren darin wie gewohnt (TinyMCE, MFo
 Linkmap, Auswahllisten). Esc oder ✕ wirken wie „Abbrechen“.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/dialog-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/dialog.png" alt="Block in Spalte 1 als Dialog bearbeiten" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/dialog-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/dialog.png" alt="Block in Spalte 1 als Dialog bearbeiten" width="720">
 </picture>
 
 Die Gruppen halten sich selbst stimmig, auch nach Einfügen mit bloecks: Ein Block ohne Spalte mitten in einer Gruppe
@@ -100,8 +100,8 @@ Spalten ein **Greifer**. Er rastet in den Einheiten des Rasters ein (meist Zwöl
   keine Greifer.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten.png" alt="Spaltenansicht mit drei Spalten 3/12, 6/12 und 3/12, zwischen den Spalten je ein Greifer, der erste hervorgehoben" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten.png" alt="Spaltenansicht mit drei Spalten 3/12, 6/12 und 3/12, zwischen den Spalten je ein Greifer, der erste hervorgehoben" width="720">
 </picture>
 
 Dieselben Breiten lassen sich im Formular des Spalten-Blocks auch als Zahlen eintragen („9, 3“). Leer bedeutet:
@@ -109,8 +109,8 @@ Breiten des Rasters. Passt die Eingabe nicht zum Raster (Summe, Spaltenzahl), ge
 erscheint ein Hinweis.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-formular-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-formular.png" alt="Formular des Spalten-Blocks: Raster-Karten, verstellbare mit ↔ markiert, darunter das Feld Eigene Spaltenbreiten mit 9, 3" width="560">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten-formular-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten-formular.png" alt="Formular des Spalten-Blocks: Raster-Karten, verstellbare mit ↔ markiert, darunter das Feld Eigene Spaltenbreiten mit 9, 3" width="560">
 </picture>
 
 Die Breiten stehen am Slice (`fluid_widths`) und wandern mit beim Kopieren (auch mit bloecks), in die Arbeitsversion
@@ -130,15 +130,15 @@ Spalten stehen im HTML als `{{col1}}` bis `{{col4}}`:
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster.png" alt="Raster verwalten: Schlüssel, Name, Spaltenzahl, Breiten und HTML mit Platzhaltern" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster.png" alt="Raster verwalten: Schlüssel, Name, Spaltenzahl, Breiten und HTML mit Platzhaltern" width="720">
 </picture>
 
 Im Spalten-Block wählt die Redaktion das Raster als Karte mit Vorschau der Breiten:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen im Spalten-Block" width="560">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-waehlen-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen im Spalten-Block" width="560">
 </picture>
 
 Mitgeliefert sind fünf Raster mit eigenem, schlankem CSS (`fc-grid`, unter **Einstellungen** abschaltbar), alle mit
@@ -147,8 +147,8 @@ Markup (UIkit, Bootstrap …) braucht es dieses CSS nicht. Mehr Blöcke als Spal
 drei auf zwei Spalten): Sie stehen in der letzten Spalte, es geht nichts verloren.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/einstellungen-dark.png">
-  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/einstellungen.png" alt="Einstellungen: CSS für die mitgelieferten Raster einbinden" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/einstellungen-dark.png">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/einstellungen.png" alt="Einstellungen: CSS für die mitgelieferten Raster einbinden" width="720">
 </picture>
 
 ### Verstellbare Breiten im Raster
@@ -204,10 +204,10 @@ Spalten-Blöcke und Spalten, wie in fluid.
 
 | Hell | Dunkel |
 |---|---|
-| <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/spalten.png" alt="Spaltenansicht hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/spalten-dark.png" alt="Spaltenansicht dunkel" width="380"> |
-| <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/dialog.png" alt="Dialog hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/dialog-dark.png" alt="Dialog dunkel" width="380"> |
-| <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten.png" alt="Greifer hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-dark.png" alt="Greifer dunkel" width="380"> |
-| <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen-dark.png" alt="Raster wählen dunkel" width="380"> |
+| <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/spalten.png" alt="Spaltenansicht hell" width="380"> | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/spalten-dark.png" alt="Spaltenansicht dunkel" width="380"> |
+| <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/dialog.png" alt="Dialog hell" width="380"> | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/dialog-dark.png" alt="Dialog dunkel" width="380"> |
+| <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten.png" alt="Greifer hell" width="380"> | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten-dark.png" alt="Greifer dunkel" width="380"> |
+| <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen hell" width="380"> | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-waehlen-dark.png" alt="Raster wählen dunkel" width="380"> |
 
 ## Spalten-Modul erweitern (Section, Container …)
 
@@ -218,7 +218,7 @@ Breite des Containers, Abstände –, ergänzt sie direkt im Modul. `REX_VALUE[1
 Eingabe:
 
 ```php
-<?php echo \KLXM\FluidColumns\ModuleInput::render('REX_VALUE[1]'); ?>
+<?php echo \FriendsOfRedaxo\FluidColumns\ModuleInput::render('REX_VALUE[1]'); ?>
 
 <div class="form-group">
     <label for="fc-section">Hintergrund</label>
@@ -234,7 +234,7 @@ Ausgabe:
 
 ```php
 <?php
-$grid = \KLXM\FluidColumns\Layout::output($this);
+$grid = \FriendsOfRedaxo\FluidColumns\Layout::output($this);
 
 // im Backend die Vorschau ohne Rahmen zeigen
 if (rex::isBackend()) {
@@ -249,6 +249,13 @@ if (rex::isBackend()) {
 
 Statt einfacher Felder geht natürlich auch MForm oder ein eigenes Formular. Wichtig ist nur, dass die Eingabe
 `ModuleInput::render('REX_VALUE[1]')` und die Ausgabe `Layout::output($this)` enthält.
+
+## Nachfolger von slice_columns
+
+fluid_columns löst [slice_columns](https://github.com/FriendsOfREDAXO/slice_columns) ab, das nicht mehr
+weiterentwickelt wird. Die beiden arbeiten verschieden: slice_columns gibt jedem Block eine eigene Breite, und das
+Template muss die Blöcke in einer Zeile anordnen. Bei fluid_columns fasst ein Spalten-Block seine Blöcke zusammen und
+gibt das ganze Raster aus. Eine automatische Übernahme gibt es nicht, beide AddOns können aber nebeneinander laufen.
 
 ## Umstieg von Gridblock
 
