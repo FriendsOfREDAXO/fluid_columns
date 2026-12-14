@@ -25,6 +25,8 @@
 - Blöcke in der Spaltenansicht ziehen: innerhalb einer Spalte umsortieren und zwischen den Spalten eines Spalten-Blocks
   verschieben (auch in leere Spalten). Eigene Umsetzung ohne Bibliothek (Maus, Stift, Touch, Esc bricht ab), unabhängig
   von bloecks und ohne Konflikt mit dessen Ziehen der ganzen Spalten-Blöcke
+- Mit bloecks ab 5.4.0 (Ablageflächen) zieht bloecks auch in, aus und zwischen den Spalten; die Spalte wird beim
+  Speichern aus der Ablagefläche gesetzt. Dann ist das eigene Ziehen aus – nie laufen beide zugleich.
 - ⋯-Menü: schmaler, lange Texte umbrechen, liegt über der Navigation
 - Sicherheit: Alle Aktionen der API (Spalte wechseln, verschieben, Breiten) prüfen jetzt das CSRF-Token
 

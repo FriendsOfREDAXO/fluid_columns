@@ -89,19 +89,25 @@ Ab bloecks 5.4.0 bleiben ein Spalten-Block und seine Blöcke immer beisammen:
 - **Kopieren/Ausschneiden** eines Spalten-Blocks nimmt alle seine Blöcke mit.
 - **Einfügen:** Ein Spalten-Block landet nie mitten in anderen Spalten, sondern dahinter. Ein einzelner Block übernimmt
   die Spalte an der Stelle, an der er eingefügt wird (außerhalb von Spalten keine).
-- **Ziehen:** Ein Spalten-Block nimmt seine Blöcke mit (am Kopf des Spalten-Blocks greifen).
+- **Ziehen:** Ein Spalten-Block nimmt seine Blöcke mit (am Kopf des Spalten-Blocks greifen). Ab bloecks 5.4.0 lassen
+  sich in der Spaltenansicht außerdem Blöcke in eine Spalte, aus den Spalten heraus und zwischen Spalten ziehen
+  (bloecks-Ablageflächen). In der Listenansicht bleiben Blöcke in Spalten an ihrem Spalten-Block.
 
 Mit älteren bloecks-Versionen lassen sich Spalten-Blöcke weder kopieren, ausschneiden noch ziehen.
 
 ### Blöcke in den Spalten ziehen
 
 In der Spaltenansicht lässt sich jeder Block am Kopf greifen und innerhalb seiner Spalte umsortieren oder in eine andere
-Spalte desselben Spalten-Blocks ziehen, auch in eine leere. Ein Platzhalter zeigt die Zielstelle, Esc bricht ab, am
-Fensterrand wird weitergescrollt. Nach dem Ablegen wird gespeichert (mit Schnappschuss für die Historie) und die Seite
-neu geladen. Aus dem Spalten-Block heraus geht es bewusst nicht – dafür gibt es „Aus den Spalten lösen“.
+Spalte desselben Spalten-Blocks ziehen, auch in eine leere. Ein Platzhalter zeigt die Zielstelle. Nach dem Ablegen wird
+gespeichert (mit Schnappschuss für die Historie) und die Seite neu geladen.
 
-Das Ziehen braucht keine Bibliothek und kein bloecks; es funktioniert mit Maus, Stift und Touch. Ist bloecks installiert,
-zieht bloecks weiterhin die ganzen Spalten-Blöcke, fluid_columns die Blöcke darin – beide kommen sich nicht in die Quere.
+Es zieht immer genau ein Mechanismus:
+
+- **bloecks ab 5.4.0 mit Drag & Drop:** bloecks übernimmt alles – ganze Spalten-Blöcke, Blöcke zwischen den Spalten,
+  von außen in eine Spalte und aus den Spalten heraus. Ein Spalten-Block lässt sich nicht in eine Spalte ziehen.
+- **ohne bloecks (oder älteres bloecks, Drag & Drop aus):** das eigene Ziehen von fluid_columns (ohne Bibliothek, mit Maus,
+  Stift und Touch) innerhalb eines Spalten-Blocks; aus dem Spalten-Block heraus geht es dann über „Aus den Spalten lösen“.
+
 Ohne Maus gibt es „In Spalte N“ und die Pfeile im ⋯-Menü.
 
 ### Spaltenbreiten mit Greifern

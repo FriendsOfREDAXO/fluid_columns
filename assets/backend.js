@@ -74,6 +74,12 @@
         if (move) move.before(group); else options.append(group);
     };
 
+    // bloecks mit Ablageflächen: bloecks zieht auch in, aus und zwischen den Spalten – dann kein eigenes Ziehen
+    const zones = () => !!(window.rex?.bloecks?.enable_drag_drop && rex.bloecks.dropzones && rex.fluid_columns_bloecks_groups !== false && !document.getElementById('REX_FORM'));
+    const wrapperOf = (li) => li.closest('li.bloecks-dragdrop, li.fc-be-nodrag');
+    const pin = (wrap, on) => wrap?.classList.replace(on ? 'bloecks-dragdrop' : 'fc-be-nodrag', on ? 'fc-be-nodrag' : 'bloecks-dragdrop');
+    const refreshBloecks = () => { if (zones() && window.BLOECKS?.init) { BLOECKS.destroy(); BLOECKS.init(); } };
+
     const build = (layoutLi) => {
         const id = layoutLi.dataset.fcLayout;
         if (document.querySelector(`[data-fc-grid="${id}"]`)) return;
@@ -95,6 +101,10 @@
             label.textContent = preview?.querySelector(`[data-fc-col="${i + 1}"] strong`)?.textContent || `Spalte ${i + 1}`;
             const ul = document.createElement('ul');
             ul.className = 'rex-slices fc-be-gcol-list';
+            if (zones()) {
+                ul.dataset.bloecksDropzone = `fluid_columns:${id}:${i + 1}`;
+                ul.dataset.bloecksReject = '.fc-be-layout';
+            }
             const foot = document.createElement('div');
             foot.className = 'fc-be-gcol-foot';
             const add = preview?.querySelector(`[data-fc-col="${i + 1}"] [data-fc-add]`);
@@ -103,7 +113,7 @@
             grid.append(col);
             return ul;
         });
-        row.originalOrder = items;
+        row.originalOrder = [];
         items.forEach((li) => {
             const list = lists[Math.min(widths.length, +li.dataset.fcCol || 1) - 1];
             if (li.querySelector('#REX_FORM')) {
@@ -114,7 +124,13 @@
                 list.append(ph);
                 return;
             }
-            list.append(li);
+            // mit Ablageflächen wandert der bloecks-Wrapper mit (er enthält auch die Einfügestelle davor)
+            const unit = zones() ? (wrapperOf(li) || li) : li;
+            if (!row.originalOrder.includes(unit)) {
+                row.originalOrder.push(unit);
+                list.append(unit);
+            }
+            if (unit !== li) pin(unit, false);
             compact(li);
         });
         lists.forEach((ul) => {
@@ -129,7 +145,7 @@
         layoutLi.after(row);
         layoutLi.classList.add('fc-be-is-grid');
         grips(layoutLi, row, grid);
-        sortable(layoutLi, row, grid, lists);
+        if (!zones()) sortable(layoutLi, row, grid, lists);
     };
 
     // ------------------------------------------------------------------ Greifer für die Spaltenbreiten
@@ -414,7 +430,11 @@
             if (add && target) target.append(add);
         });
         let anchor = row;
-        (row.originalOrder || []).forEach((li) => { if (!li.querySelector('#REX_FORM')) { anchor.after(li); } anchor = li; });
+        (row.originalOrder || []).forEach((li) => {
+            if (!li.querySelector('#REX_FORM')) anchor.after(li);
+            if (li.matches('li.bloecks-dragdrop')) pin(li, true); // in der Liste werden Spaltenblöcke nicht einzeln gezogen
+            anchor = li;
+        });
         row.remove();
         layoutLi.classList.remove('fc-be-is-grid');
     };
@@ -422,6 +442,7 @@
     const apply = () => {
         const mode = view();
         document.querySelectorAll('li.fc-be-layout.rex-slice-output').forEach((li) => (mode === 'grid' ? build(li) : unbuild(li)));
+        refreshBloecks();
         document.querySelectorAll('[data-fc-view]').forEach((b) => {
             const on = b.dataset.fcView === mode;
             b.classList.toggle('active', on);

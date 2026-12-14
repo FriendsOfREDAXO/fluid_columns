@@ -221,8 +221,13 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
    „Block in Spalte N hinzufügen“ unten in jeder Spalte), Platz über jedem Block für die schwebende Werkzeugleiste,
    Layout-Block und Spalten als eine Fläche */
 .fc-be-gcol li.rex-slice-select { display: none !important; }
-.fc-be-gcol-list > li.rex-slice-output { margin: 30px 0 0; }
-.fc-be-gcol-list > li.rex-slice-output:first-child { margin-top: 22px; }
+.fc-be-gcol-list > li.rex-slice-output, .fc-be-gcol-list > li.bloecks-dragdrop { margin: 30px 0 0; }
+.fc-be-gcol-list > li.rex-slice-output:first-child, .fc-be-gcol-list > li.bloecks-dragdrop:first-child { margin-top: 22px; }
+.fc-be-gcol-list > li.bloecks-dragdrop { list-style: none; }
+.fc-be-gcol-list .bloecks-slice-container { margin: 0; padding: 0; }
+/* bloecks zieht: leere Spalten als Ablagefläche zeigen */
+.bloecks-drag-active .fc-be-gcol-list { min-height: 64px; border-radius: 6px; outline: 2px dashed color-mix(in srgb, var(--fc-accent) 45%, transparent); outline-offset: 4px; }
+.bloecks-drag-active .fc-be-empty { display: none; }
 .fc-be-gcol li.rex-slice-output > section,
 .fc-be-gcol li.rex-slice-output .panel { margin-bottom: 0; }
 .fc-be-gcol li.rex-slice-output header.panel-heading { padding-top: 6px; padding-bottom: 6px; }
