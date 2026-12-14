@@ -295,4 +295,4 @@ Blocks). Beim Wechsel wandert `fluid_col` in die `tunes`; die Reihenfolge der Bl
 
 ## Lizenz
 
-MIT, KLXM Crossmedia GmbH
+MIT, Friends Of REDAXO – siehe [LICENSE](LICENSE)
