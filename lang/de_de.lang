@@ -32,3 +32,5 @@ fluid_columns_api_not_adjustable = Bei diesem Raster lassen sich die Breiten nic
 fluid_columns_api_invalid_widths = Die Breiten passen nicht zum Raster (Summe {0} Einheiten, jede Spalte mindestens 1) – es gelten die Breiten des Rasters.
 fluid_columns_api_widths_saved = Spaltenbreiten gespeichert: {0}
 fluid_columns_api_widths_reset = Spaltenbreiten des Rasters wiederhergestellt.
+
+fluid_columns_api_order_changed = Die Spalten haben sich inzwischen geändert – bitte die Seite neu laden.

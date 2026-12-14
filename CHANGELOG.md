@@ -22,6 +22,9 @@
   Live-Version nur mit dem Recht darauf
 - „Block in Spalte N hinzufügen“ nutzt das Core-Fragment `module_select.php` – wie „Block hinzufügen“, mit
   module_organizer dessen Dialog
+- Blöcke in der Spaltenansicht ziehen: innerhalb einer Spalte umsortieren und zwischen den Spalten eines Spalten-Blocks
+  verschieben (auch in leere Spalten). Eigene Umsetzung ohne Bibliothek (Maus, Stift, Touch, Esc bricht ab), unabhängig
+  von bloecks und ohne Konflikt mit dessen Ziehen der ganzen Spalten-Blöcke
 - ⋯-Menü: schmaler, lange Texte umbrechen, liegt über der Navigation
 - Sicherheit: Alle Aktionen der API (Spalte wechseln, verschieben, Breiten) prüfen jetzt das CSRF-Token
 

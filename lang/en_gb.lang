@@ -32,3 +32,5 @@ fluid_columns_api_not_adjustable = The widths of this grid cannot be adjusted.
 fluid_columns_api_invalid_widths = The widths do not fit the grid (sum of {0} units, each column at least 1) – the grid widths apply.
 fluid_columns_api_widths_saved = Column widths saved: {0}
 fluid_columns_api_widths_reset = Grid column widths restored.
+
+fluid_columns_api_order_changed = The columns have changed in the meantime – please reload the page.

@@ -89,10 +89,20 @@ Ab bloecks 5.4.0 bleiben ein Spalten-Block und seine Blöcke immer beisammen:
 - **Kopieren/Ausschneiden** eines Spalten-Blocks nimmt alle seine Blöcke mit.
 - **Einfügen:** Ein Spalten-Block landet nie mitten in anderen Spalten, sondern dahinter. Ein einzelner Block übernimmt
   die Spalte an der Stelle, an der er eingefügt wird (außerhalb von Spalten keine).
-- **Ziehen:** Ein Spalten-Block nimmt seine Blöcke mit. Blöcke in Spalten werden nicht einzeln gezogen, dafür gibt es
-  „In Spalte N“ und die Pfeile.
+- **Ziehen:** Ein Spalten-Block nimmt seine Blöcke mit (am Kopf des Spalten-Blocks greifen).
 
 Mit älteren bloecks-Versionen lassen sich Spalten-Blöcke weder kopieren, ausschneiden noch ziehen.
+
+### Blöcke in den Spalten ziehen
+
+In der Spaltenansicht lässt sich jeder Block am Kopf greifen und innerhalb seiner Spalte umsortieren oder in eine andere
+Spalte desselben Spalten-Blocks ziehen, auch in eine leere. Ein Platzhalter zeigt die Zielstelle, Esc bricht ab, am
+Fensterrand wird weitergescrollt. Nach dem Ablegen wird gespeichert (mit Schnappschuss für die Historie) und die Seite
+neu geladen. Aus dem Spalten-Block heraus geht es bewusst nicht – dafür gibt es „Aus den Spalten lösen“.
+
+Das Ziehen braucht keine Bibliothek und kein bloecks; es funktioniert mit Maus, Stift und Touch. Ist bloecks installiert,
+zieht bloecks weiterhin die ganzen Spalten-Blöcke, fluid_columns die Blöcke darin – beide kommen sich nicht in die Quere.
+Ohne Maus gibt es „In Spalte N“ und die Pfeile im ⋯-Menü.
 
 ### Spaltenbreiten mit Greifern
 

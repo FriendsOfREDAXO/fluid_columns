@@ -35,6 +35,8 @@ final class Backend
         if ($entry['layout']) {
             $preset = Layout::preset((string) $entry['preset']);
             $attr = 'data-fc-layout="' . $entry['id'] . '" ';
+            // Ziehen in den Spalten: neue Reihenfolge je Spalte speichern
+            $attr .= 'data-fc-order="' . rex_escape(\rex_url::backendController(['page' => 'content/edit', 'fc_action' => 'order', 'slice_id' => $entry['id']] + \rex_api_fluid_columns::getUrlParams(), false)) . '" ';
             if (Presets::adjustable($preset)) {
                 // Greifer in der Spaltenansicht: Breiten in Einheiten, Raster-Breiten fürs Zurücksetzen, Speicher-URL
                 $api = \rex_url::backendController(['page' => 'content/edit', 'fc_action' => 'widths', 'slice_id' => $entry['id']] + \rex_api_fluid_columns::getUrlParams(), false);
