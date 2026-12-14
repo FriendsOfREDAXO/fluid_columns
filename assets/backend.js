@@ -508,6 +508,8 @@
     // Das Formular bleibt im DOM an seinem Platz; nur die Darstellung ist ein Dialog (CSS), damit Editoren und Widgets
     // so funktionieren wie sonst auch.
     const dialog = () => {
+        // nach dem Speichern lädt REDAXO nur den Inhalt neu (PJAX): Scroll-Sperre des alten Dialogs aufheben
+        if (!document.querySelector('.fc-be-modal')) document.documentElement.classList.remove('fc-be-has-modal');
         if (view() !== 'grid' || document.querySelector('.fc-be-modal')) return;
         const form = document.getElementById('REX_FORM');
         const li = form?.closest('li.rex-slice');
@@ -551,7 +553,11 @@
         // nur sichtbare zählen: manche Widgets (z. B. linkmap) lassen ihr Fenster versteckt im DOM
         const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
         const busy = () => [...document.querySelectorAll('dialog[open], .modal.in, .modal.show, .tox-dialog, .tox-menu, .dropdown-menu.open, .bootstrap-select.open, [aria-modal="true"]:not(.fc-be-modal)')].some(visible);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !busy()) back(); });
+        const onKey = (e) => {
+            if (!li.isConnected) { document.removeEventListener('keydown', onKey); return; }
+            if (e.key === 'Escape' && !e.defaultPrevented && !busy()) back();
+        };
+        document.addEventListener('keydown', onKey);
         if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
         li.scrollTop = 0;
         setTimeout(() => form.querySelector('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true }), 50);
