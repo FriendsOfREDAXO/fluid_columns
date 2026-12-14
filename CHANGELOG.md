@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta3
+
+- Einfügen mit bloecks „Darüber“/„Darunter“: Der Block übernimmt die Spalte des Zielblocks – über oder unter einem Block außerhalb der Spalten bleibt er außerhalb, unter einem Spalten-Block landet er in dessen erster Spalte
+- Mit bloecks 5.4.0: Ziehen zwischen den Spalten springt nicht mehr aus dem Spalten-Block heraus, wenn der Zeiger die Lücke zwischen zwei Spalten kreuzt
+
 ## 1.0.0-beta2
 
 - Spaltenbreiten je Spalten-Block mit Greifern in der Spaltenansicht ändern: rastet in Einheiten ein (meist Zwölftel),
