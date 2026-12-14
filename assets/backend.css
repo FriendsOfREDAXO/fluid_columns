@@ -163,7 +163,14 @@ body.rex-theme-dark .fc-input-preset { border-color: #3a4a5a; }
     background: var(--fc-accent);
     color: var(--fc-on-accent);
 }
-.fc-be-dialog-close { border: 0; background: transparent; color: var(--fc-on-accent); font-size: 18px; line-height: 1; cursor: pointer; }
+.fc-be-dialog-close {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 36px; height: 36px; margin: -6px -6px -6px 0; padding: 0;
+    border: 0; border-radius: 4px; background: transparent; color: var(--fc-on-accent);
+    font-size: 22px; line-height: 1; cursor: pointer;
+}
+.fc-be-dialog-close:hover { background: rgba(255, 255, 255, .2); }
+.fc-be-dialog-close:focus-visible { outline: 2px solid var(--fc-on-accent); outline-offset: -2px; }
 li.fc-be-placeholder { list-style: none; }
 
 /* Blöcke eines offline geschalteten Spaltenblocks: gedimmt mit gestricheltem Rahmen, bei Hover/Fokus und im Dialog normal */

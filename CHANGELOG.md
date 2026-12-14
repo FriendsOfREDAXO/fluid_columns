@@ -30,6 +30,7 @@
 - Ziehen ohne Springen: Spalten und Raster behalten während des Ziehens ihre Höhe, die Ablagefläche wird nur umrandet
 - Spalten-Block offline: seine Blöcke erscheinen gedimmt mit gestricheltem Rahmen und dem Hinweis „Spalten-Block
   offline“; bei Hover, Fokus und im Bearbeiten-Dialog normal. Im Frontend fehlt die ganze Gruppe.
+- Dialog: größeres Schließen-Kreuz mit Hand-Zeiger und Hover
 - ⋯-Menü: schmaler, lange Texte umbrechen, liegt über der Navigation
 - Sicherheit: Alle Aktionen der API (Spalte wechseln, verschieben, Breiten) prüfen jetzt das CSRF-Token
 
