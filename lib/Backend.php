@@ -311,16 +311,16 @@ final class Backend
                 if ($c === $entry['col']) {
                     continue;
                 }
-                $actions[] = self::button(rex_i18n::rawMsg('fluid_columns_be_to_col', $c), $url(['fc_action' => 'col', 'fc_col' => $c, 'slice_id' => $sliceId]), 'fa-columns');
+                $actions[] = self::button(rex_i18n::rawMsg('fluid_columns_be_to_col', $c), $url(['fc_action' => 'col', 'fc_col' => $c, 'slice_id' => $sliceId]), 'fa-columns', false, true);
             }
-            $actions[] = self::button(rex_i18n::msg('fluid_columns_be_release'), $url(['fc_action' => 'col', 'fc_col' => 0, 'slice_id' => $sliceId]), 'fa-level-up', true);
+            $actions[] = self::button(rex_i18n::msg('fluid_columns_be_release'), $url(['fc_action' => 'col', 'fc_col' => 0, 'slice_id' => $sliceId]), 'fa-level-up', true, true);
         } elseif ($index > 0 && ($list[$index - 1]['layout'] || $list[$index - 1]['parent'] > 0)) {
             // Block direkt nach einem Layout: kann in dessen Spalten wandern
             $layoutId = $list[$index - 1]['layout'] ? $list[$index - 1]['id'] : $list[$index - 1]['parent'];
             $layout = Columns::entry($articleId, $clang, $revision, $layoutId);
             $preset = Layout::preset((string) ($layout['preset'] ?? ''));
             for ($c = 1; $c <= $preset['columns']; ++$c) {
-                $actions[] = self::button(rex_i18n::rawMsg('fluid_columns_be_to_col', $c), $url(['fc_action' => 'col', 'fc_col' => $c, 'slice_id' => $sliceId]), 'fa-columns');
+                $actions[] = self::button(rex_i18n::rawMsg('fluid_columns_be_to_col', $c), $url(['fc_action' => 'col', 'fc_col' => $c, 'slice_id' => $sliceId]), 'fa-columns', false, true);
             }
         }
         if ($actions) {
@@ -338,12 +338,21 @@ final class Backend
         return $action;
     }
 
-    private static function button(string $label, string $url, string $icon, bool $iconOnly = false): array
+    /**
+     * @param bool $column Spaltenzuordnung: im Browser fasst backend.js diese Knöpfe zu einem Dropdown zusammen
+     */
+    private static function button(string $label, string $url, string $icon, bool $iconOnly = false, bool $column = false): array
     {
+        $attributes = ['class' => ['btn-default', 'fc-be-btn'], 'title' => $label];
+        if ($column) {
+            $attributes['class'][] = 'fc-be-col';
+            $attributes['data-fc-colmenu'] = rex_i18n::msg('fluid_columns_be_col_menu');
+        }
+
         return [
             'label' => '<i class="rex-icon ' . $icon . '" aria-hidden="true"></i>' . ($iconOnly ? '<span class="sr-only">' . rex_escape($label) . '</span>' : ' ' . rex_escape($label)),
             'url' => $url,
-            'attributes' => ['class' => ['btn-default', 'fc-be-btn'], 'title' => $label],
+            'attributes' => $attributes,
         ];
     }
 }

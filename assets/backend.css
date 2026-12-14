@@ -278,6 +278,7 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
 .fc-be-more .dropdown-menu > li > .btn:focus { background: rgba(59, 130, 196, .12); }
 .fc-be-more .dropdown-menu > li > .btn-delete { color: #c9302c; }
 .fc-be-more .dropdown-menu > li > .btn .rex-icon { width: 1.3em; text-align: center; }
+.fc-be-more .dropdown-menu > li.divider { margin: 4px 0; }
 .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options:has(.open) { opacity: 1; pointer-events: auto; }
 /* Block mit offenem Menü nach vorn, damit das Menü nicht unter Nachbarn oder Greifern liegt */
 .fc-be-gcol li.rex-slice-output:has(.fc-be-more.open) { position: relative; z-index: 1035; }
