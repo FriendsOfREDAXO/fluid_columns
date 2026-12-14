@@ -165,6 +165,12 @@ body.rex-theme-dark .fc-input-preset { border-color: #3a4a5a; }
 }
 .fc-be-dialog-close { border: 0; background: transparent; color: var(--fc-on-accent); font-size: 18px; line-height: 1; cursor: pointer; }
 li.fc-be-placeholder { list-style: none; }
+
+/* Blöcke eines offline geschalteten Spaltenblocks: gedimmt mit gestricheltem Rahmen, bei Hover/Fokus und im Dialog normal */
+.rex-slice-output.fc-be-parent-offline:not(.fc-be-modal) { outline: 2px dashed var(--fc-offline-border, #aab2bd); outline-offset: -2px; border-radius: 3px; }
+.rex-slice-output.fc-be-parent-offline:not(.fc-be-modal) > * { opacity: .55; filter: grayscale(.6); transition: opacity .15s, filter .15s; }
+.rex-slice-output.fc-be-parent-offline:is(:hover, :focus-within) > * { opacity: 1; filter: none; }
+body.rex-theme-dark { --fc-offline-border: #5b6878; }
 body.rex-theme-dark .fc-be-grid { border-color: #3a4a5a; background: rgba(59, 130, 196, .08); }
 body.rex-theme-dark .fc-be-gcol { background: rgba(0, 0, 0, .15); }
 body.rex-theme-dark .rex-slice.fc-be-modal { background: #1f2a35; }
@@ -225,9 +231,10 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
 .fc-be-gcol-list > li.rex-slice-output:first-child, .fc-be-gcol-list > li.bloecks-dragdrop:first-child { margin-top: 22px; }
 .fc-be-gcol-list > li.bloecks-dragdrop { list-style: none; }
 .fc-be-gcol-list .bloecks-slice-container { margin: 0; padding: 0; }
-/* bloecks zieht: leere Spalten als Ablagefläche zeigen */
-.bloecks-drag-active .fc-be-gcol-list { min-height: 64px; border-radius: 6px; outline: 2px dashed color-mix(in srgb, var(--fc-accent) 45%, transparent); outline-offset: 4px; }
-.bloecks-drag-active .fc-be-empty { display: none; }
+/* bloecks zieht: Spalten als Ablagefläche zeigen – nur Umriss, ändert das Layout nicht (sonst springt die Seite) */
+/* Platzhalter in den Spalten zusammengefaltet: gleich hoch in jeder Spaltenbreite, der Spalten-Block wächst nicht */
+[data-bloecks-dropzone] > li.bloecks-sortable-ghost { height: 56px; max-height: 56px; overflow: hidden; padding: 0; }
+.bloecks-drag-active [data-bloecks-dropzone] { border-radius: 6px; outline: 2px dashed color-mix(in srgb, var(--fc-accent) 45%, transparent); outline-offset: 4px; }
 .fc-be-gcol li.rex-slice-output > section,
 .fc-be-gcol li.rex-slice-output .panel { margin-bottom: 0; }
 .fc-be-gcol li.rex-slice-output header.panel-heading { padding-top: 6px; padding-bottom: 6px; }
@@ -355,13 +362,12 @@ body.rex-theme-dark .fc-input-preset:has(input:checked) .fc-input-bars span { ba
 .fc-be-grid--sortable li.fc-be-child header.panel-heading { cursor: grab; }
 .fc-be-grid--sortable li.fc-be-child header.panel-heading :is(a, button, .btn) { cursor: pointer; }
 .fc-be-grid--sorting, .fc-be-grid--sorting * { cursor: grabbing !important; }
-.fc-be-gcol-list { min-height: 8px; }
-/* beim Ziehen: jede Spalte ist ein sichtbares Ziel, auch eine leere */
+/* jede Spalte ist ein Ziel, auch eine leere – Höhe immer gleich, beim Ziehen nur ein Umriss (kein Springen) */
+.fc-be-gcol-list { min-height: 48px; }
 .fc-be-grid--sorting .fc-be-gcol-list {
-    min-height: 64px; border-radius: 6px;
+    border-radius: 6px;
     outline: 2px dashed color-mix(in srgb, var(--fc-accent) 45%, transparent); outline-offset: 2px;
 }
-.fc-be-grid--sorting .fc-be-empty { display: none; }
 .fc-be-grid--sortable li.fc-be-child header.panel-heading { touch-action: none; user-select: none; }
 li.fc-be-child.fc-be-dragging {
     list-style: none; max-height: 140px; overflow: hidden; background: #fff; border-radius: 6px;

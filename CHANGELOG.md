@@ -27,6 +27,9 @@
   von bloecks und ohne Konflikt mit dessen Ziehen der ganzen Spalten-Blöcke
 - Mit bloecks ab 5.4.0 (Ablageflächen) zieht bloecks auch in, aus und zwischen den Spalten; die Spalte wird beim
   Speichern aus der Ablagefläche gesetzt. Dann ist das eigene Ziehen aus – nie laufen beide zugleich.
+- Ziehen ohne Springen: Spalten und Raster behalten während des Ziehens ihre Höhe, die Ablagefläche wird nur umrandet
+- Spalten-Block offline: seine Blöcke erscheinen gedimmt mit gestricheltem Rahmen und dem Hinweis „Spalten-Block
+  offline“; bei Hover, Fokus und im Bearbeiten-Dialog normal. Im Frontend fehlt die ganze Gruppe.
 - ⋯-Menü: schmaler, lange Texte umbrechen, liegt über der Navigation
 - Sicherheit: Alle Aktionen der API (Spalte wechseln, verschieben, Breiten) prüfen jetzt das CSRF-Token
 

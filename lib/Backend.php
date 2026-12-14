@@ -54,7 +54,13 @@ final class Backend
             if ($entry['col'] > $preset['columns']) {
                 $label .= ' · ' . rex_i18n::rawMsg('fluid_columns_be_overflow', $entry['col']);
             }
-            $attr = 'data-fc-parent="' . $entry['parent'] . '" data-fc-col="' . $col . '" data-fc-label="' . rex_escape($label) . '" class="fc-be-child fc-be-col-' . $col . ' ';
+            // Spalten-Block offline: seine Blöcke werden gedimmt (eigene Klasse, nicht rex-slice-offline, damit Bearbeiten-Dialog normal bleibt) – im Frontend fehlt die ganze Gruppe
+            $parentOffline = 1 !== (int) ($layout['status'] ?? 1);
+            if ($parentOffline) {
+                $label .= ' · ' . rex_i18n::rawMsg('fluid_columns_be_parent_offline');
+            }
+            $attr = 'data-fc-parent="' . $entry['parent'] . '" data-fc-col="' . $col . '" data-fc-label="' . rex_escape($label) . '" class="fc-be-child fc-be-col-' . $col . ' '
+                . ($parentOffline ? 'fc-be-parent-offline ' : '');
         } else {
             return $subject;
         }

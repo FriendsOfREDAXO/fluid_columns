@@ -364,11 +364,14 @@
                 const r = li.getBoundingClientRect();
                 const placeholder = document.createElement('li');
                 placeholder.className = 'fc-be-drop';
-                placeholder.style.height = `${Math.min(r.height, 160)}px`;
+                placeholder.style.height = `${r.height}px`; // genau so groß wie der Block: nichts springt beim Anheben
+                const cs = getComputedStyle(li);
+                placeholder.style.margin = `${cs.marginTop} 0 ${cs.marginBottom}`;
                 placeholder.setAttribute('aria-hidden', 'true');
                 li.after(placeholder);
                 li.classList.add('fc-be-dragging');
                 Object.assign(li.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, zIndex: 1040, pointerEvents: 'none' });
+                grid.style.minHeight = `${grid.offsetHeight}px`; // Spalten-Block schrumpft beim Verschieben nicht
                 grid.classList.add('fc-be-grid--sorting');
                 drag = { placeholder, dx: start.x - r.left, dy: start.y - r.top };
             };
@@ -404,6 +407,7 @@
                 li.classList.remove('fc-be-dragging');
                 li.removeAttribute('style');
                 grid.classList.remove('fc-be-grid--sorting');
+                grid.style.minHeight = '';
                 // Klick nach dem Ziehen nicht als Klick auf den Kopf werten
                 li.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
                 const after = snapshot();
@@ -519,6 +523,15 @@
             if (wrap) wrap.classList.replace('bloecks-dragdrop', 'fc-be-nodrag');
         });
     };
+
+    // bloecks zieht: Höhe der Spalten-Blöcke einfrieren – verlässt ein Block eine Spalte, schrumpft der Bereich sonst
+    // schon vor dem Ablegen und die Seite springt
+    document.addEventListener('bloecks:dragstart', () => {
+        document.querySelectorAll('.fc-be-grid').forEach((g) => { g.style.minHeight = `${g.offsetHeight}px`; });
+    });
+    document.addEventListener('bloecks:dragend', () => {
+        document.querySelectorAll('.fc-be-grid').forEach((g) => { g.style.minHeight = ''; });
+    });
 
     const init = () => {
         pinChildren();

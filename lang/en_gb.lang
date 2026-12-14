@@ -34,3 +34,4 @@ fluid_columns_api_widths_saved = Column widths saved: {0}
 fluid_columns_api_widths_reset = Grid column widths restored.
 
 fluid_columns_api_order_changed = The columns have changed in the meantime – please reload the page.
+fluid_columns_be_parent_offline = column block offline

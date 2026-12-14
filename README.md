@@ -29,7 +29,7 @@ Text            (keine Spalte – wieder normal auf der Seite)
 Die Gruppe endet beim ersten Block ohne Spalte. Auf der Website gibt der Spalten-Block die Blöcke seiner Spalten im
 gewählten Raster aus. Dadurch:
 
-- funktionieren alle Module in Spalten wie überall sonst (Eingabe, Ausgabe, Rechte, online/offline, Aktionen)
+- funktionieren alle Module in Spalten wie überall sonst (Eingabe, Ausgabe, Rechte, online/offline, Aktionen). Ist der Spalten-Block offline, erscheint die ganze Gruppe nicht im Frontend; im Backend sind seine Blöcke gedimmt.
 - sehen Medien in Verwendung, Suche, Kopieren von Artikeln und Sprachen die Blöcke wie jeden anderen Block
 - bleibt beim späteren Wechsel zu fluid (REDAXO 6) das Datenmodell gleich
 
