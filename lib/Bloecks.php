@@ -108,9 +108,10 @@ final class Bloecks
         Columns::forget($articleId, $clang);
         if (!self::containsLayout((array) $ep->getParam('slices'))) {
             $list = Columns::map($articleId, $clang, $revision)[(int) $ep->getParam('ctype_id')] ?? [];
+            $byTarget = self::columnAtTarget($list, (int) $ep->getParam('target_slice_id'), (string) $ep->getParam('position'), $newIds);
             foreach ($list as $i => $entry) {
                 if (in_array($entry['id'], $newIds, true)) {
-                    Columns::writeColumn($entry['id'], self::columnAt($list, $i, $newIds));
+                    Columns::writeColumn($entry['id'], $byTarget ?? self::columnAt($list, $i, $newIds));
                 }
             }
             Columns::forget($articleId, $clang);
@@ -222,6 +223,33 @@ final class Bloecks
      * @param list<array<string, mixed>> $list
      * @param list<int> $newIds
      */
+    /**
+     * Spalte nach dem Ziel des Einfügens (bloecks „Darüber“/„Darunter“): wie der Zielblock; unter einem Layout
+     * dessen erste Spalte, über einem Layout keine. null = kein Ziel (am Ende), dann nach den Nachbarn.
+     *
+     * @param list<array<string, mixed>> $list
+     * @param list<int> $newIds
+     */
+    private static function columnAtTarget(array $list, int $targetId, string $position, array $newIds): ?int
+    {
+        foreach ($list as $i => $entry) {
+            if ($entry['id'] !== $targetId || !$targetId) {
+                continue;
+            }
+            if ($entry['parent'] > 0) {
+                return $entry['col'];
+            }
+            if ($entry['layout'] && 'before' !== $position) {
+                // direkt unter dem Layout: wie der Block danach (sonst Spalte 1)
+                return self::columnAt($list, $i + 1, $newIds);
+            }
+
+            return 0;
+        }
+
+        return null;
+    }
+
     private static function columnAt(array $list, int $i, array $newIds): int
     {
         // vorherigen bestehenden Block suchen (frisch eingefügte davor überspringen)
