@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta5
 
 - Nach dem Speichern eines Spaltenblocks im Dialog ließ sich die Seite nicht mehr scrollen: REDAXO lädt nach dem Speichern nur den Inhalt neu, die Scroll-Sperre des Dialogs blieb stehen. Esc wirkt außerdem nur noch auf einen geöffneten Dialog
 
