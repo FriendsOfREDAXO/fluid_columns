@@ -35,6 +35,8 @@ final class Backend
         if ($entry['layout']) {
             $preset = Layout::preset((string) $entry['preset']);
             $attr = 'data-fc-layout="' . $entry['id'] . '" ';
+            // Ziehen in den Spalten: neue Reihenfolge je Spalte speichern
+            $attr .= 'data-fc-order="' . rex_escape(\rex_url::backendController(['page' => 'content/edit', 'fc_action' => 'order', 'slice_id' => $entry['id']] + \rex_api_fluid_columns::getUrlParams(), false)) . '" ';
             if (Presets::adjustable($preset)) {
                 // Greifer in der Spaltenansicht: Breiten in Einheiten, Raster-Breiten fürs Zurücksetzen, Speicher-URL
                 $api = \rex_url::backendController(['page' => 'content/edit', 'fc_action' => 'widths', 'slice_id' => $entry['id']] + \rex_api_fluid_columns::getUrlParams(), false);
@@ -52,7 +54,13 @@ final class Backend
             if ($entry['col'] > $preset['columns']) {
                 $label .= ' · ' . rex_i18n::rawMsg('fluid_columns_be_overflow', $entry['col']);
             }
-            $attr = 'data-fc-parent="' . $entry['parent'] . '" data-fc-col="' . $col . '" data-fc-label="' . rex_escape($label) . '" class="fc-be-child fc-be-col-' . $col . ' ';
+            // Spalten-Block offline: seine Blöcke werden gedimmt (eigene Klasse, nicht rex-slice-offline, damit Bearbeiten-Dialog normal bleibt) – im Frontend fehlt die ganze Gruppe
+            $parentOffline = 1 !== (int) ($layout['status'] ?? 1);
+            if ($parentOffline) {
+                $label .= ' · ' . rex_i18n::rawMsg('fluid_columns_be_parent_offline');
+            }
+            $attr = 'data-fc-parent="' . $entry['parent'] . '" data-fc-col="' . $col . '" data-fc-label="' . rex_escape($label) . '" class="fc-be-child fc-be-col-' . $col . ' '
+                . ($parentOffline ? 'fc-be-parent-offline ' : '');
         } else {
             return $subject;
         }
@@ -98,24 +106,33 @@ final class Backend
                 $html .= '<p class="fc-be-empty">' . rex_i18n::msg('fluid_columns_be_empty') . '</p>';
             }
             if ($modules) {
-                $html .= '<select class="form-control input-sm" data-fc-add aria-label="' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_add', $col)) . '">';
-                $html .= '<option value="">' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_add', $col)) . '</option>';
+                // Auswahl wie bei „Block hinzufügen“: Core-Fragment module_select.php – AddOns, die es ersetzen
+                // (z. B. module_organizer mit seinem Dialog), greifen so auch hier
+                $items = [];
                 foreach ($modules as $module) {
-                    $url = (new rex_context([
-                        'page' => 'content/edit',
-                        'article_id' => $articleId,
-                        'clang' => $clang,
-                        'ctype' => $ctype,
-                        'category_id' => rex_article::get($articleId, $clang)?->getCategoryId() ?? 0,
-                        'slice_id' => $insertBefore,
-                        'function' => 'add',
-                        'module_id' => $module['id'],
-                        'fc_layout' => $layoutId,
-                        'fc_col' => $col,
-                    ]))->getUrl();
-                    $html .= '<option value="' . rex_escape($url) . '">' . rex_escape($module['name']) . '</option>';
+                    $items[] = [
+                        'id' => $module['id'],
+                        'key' => $module['key'],
+                        'title' => rex_escape($module['name']),
+                        'href' => (new rex_context([
+                            'page' => 'content/edit',
+                            'article_id' => $articleId,
+                            'clang' => $clang,
+                            'ctype' => $ctype,
+                            'category_id' => rex_article::get($articleId, $clang)?->getCategoryId() ?? 0,
+                            'slice_id' => $insertBefore,
+                            'function' => 'add',
+                            'module_id' => $module['id'],
+                            'fc_layout' => $layoutId,
+                            'fc_col' => $col,
+                        ]))->getUrl(),
+                    ];
                 }
-                $html .= '</select>';
+                $fragment = new \rex_fragment();
+                $fragment->setVar('block', true);
+                $fragment->setVar('button_label', rex_i18n::rawMsg('fluid_columns_be_add', $col));
+                $fragment->setVar('items', $items, false);
+                $html .= '<div class="fc-be-add" data-fc-add>' . $fragment->parse('module_select.php') . '</div>';
             }
             $html .= '</div>';
         }
@@ -124,12 +141,12 @@ final class Backend
         return $html;
     }
 
-    /** @return list<array{id: int, name: string}> */
+    /** @return list<array{id: int, key: string, name: string}> */
     private static function allowedModules(rex_article_content_editor $editor, int $ctype): array
     {
         $user = rex::requireUser();
         $out = [];
-        foreach (rex_sql::factory()->getArray('SELECT id, name FROM ' . rex::getTable('module') . ' ORDER BY name') as $m) {
+        foreach (rex_sql::factory()->getArray('SELECT id, `key`, name FROM ' . rex::getTable('module') . ' ORDER BY name') as $m) {
             $id = (int) $m['id'];
             if (Columns::isLayoutModule($id) || !$user->getComplexPerm('modules')->hasPerm($id)) {
                 continue;
@@ -137,7 +154,7 @@ final class Backend
             if (!rex_template::hasModule($editor->template_attributes ?? [], $ctype, $id)) {
                 continue;
             }
-            $out[] = ['id' => $id, 'name' => rex_i18n::translate((string) $m['name'], false)];
+            $out[] = ['id' => $id, 'key' => (string) $m['key'], 'name' => rex_i18n::translate((string) $m['name'], false)];
         }
 
         return $out;

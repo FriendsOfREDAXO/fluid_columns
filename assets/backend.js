@@ -5,26 +5,23 @@
  *   „Untereinander“ zeigt sie wie gewohnt in der Liste. Die Wahl gilt für alle Layouts und bleibt gespeichert.
  * - Bearbeiten oder Neuanlegen eines Spaltenblocks: Das Formular öffnet sich in einem Dialog über den Spalten,
  *   die Spalten bleiben nebeneinander. Esc und ✕ wirken wie „Abbrechen“.
- * - „Block in Spalte N hinzufügen …“ öffnet die Eingabe des gewählten Moduls.
+ * - „Block in Spalte N hinzufügen“: Modulauswahl wie im Core (Fragment module_select.php, bzw. module_organizer).
  * - Raster mit verstellbaren Breiten: Greifer zwischen den Spalten. Rastet in Einheiten ein (meist Zwölftel), die
  *   Nachbarspalte gleicht aus. Pfeiltasten je eine Einheit, Pos1/Ende bis zum Anschlag, Doppelklick oder Entf =
  *   Breiten des Rasters. Gespeichert wird sofort (Tastatur: kurz nach der letzten Änderung).
+ * - Blöcke am Kopf ziehen: innerhalb einer Spalte umsortieren oder in eine andere Spalte desselben Spalten-Blocks.
  * Ohne Script: Blöcke untereinander, wie im Core.
  */
 (() => {
     const KEY = 'fluid_columns_view';
     const view = () => localStorage.getItem(KEY) || 'grid';
 
-    document.addEventListener('change', (event) => {
-        const select = event.target;
-        if (select.matches?.('select[data-fc-add]') && select.value) {
-            window.location.href = select.value;
-        }
-    });
+
 
     // Werkzeugleiste eines Spaltenblocks: Bearbeiten, Status, ↑ ↓ bleiben sichtbar, der Rest kommt in „⋯“.
     // Die Original-Knöpfe wandern ins Menü (Bestätigung beim Löschen, bloecks-Kopieren usw. funktionieren weiter).
     const MORE = '.fc-be-btn, .bloecks-copy, .bloecks-cut, .bloecks-paste, .btn-delete';
+    const SHORT = [['bloecks-copy', 'Kopieren'], ['bloecks-cut', 'Ausschneiden'], ['bloecks-paste', 'Einfügen']];
     const compact = (li) => {
         const options = li.querySelector('header .rex-panel-options');
         if (!options || options.querySelector('.fc-be-more')) return;
@@ -46,11 +43,20 @@
             const label = btn.querySelector('.sr-only')?.textContent.trim();
             const text = btn.textContent.trim();
             if (!text || text === label) {
-                // nur Symbol: sichtbaren Text ergänzen (Titel des Knopfs)
+                // nur Symbol: sichtbaren Text ergänzen. bloecks-Knöpfe bekommen einen kurzen Namen,
+                // ein langer Titel (Herkunft beim Einfügen) steht klein darunter
+                const title = btn.getAttribute('title') || '';
+                const short = SHORT.find(([cls]) => btn.classList.contains(cls))?.[1];
                 const span = document.createElement('span');
-                span.textContent = ' ' + (btn.getAttribute('title') || label || '');
+                span.textContent = ' ' + (short || title || label || '');
                 btn.querySelector('.sr-only')?.remove();
                 btn.append(span);
+                if (short && title.length > 30) {
+                    const hint = document.createElement('small');
+                    hint.className = 'fc-be-more-hint';
+                    hint.textContent = title;
+                    btn.append(hint);
+                }
             }
             if (btn.classList.contains('btn-delete')) {
                 const divider = document.createElement('li');
@@ -67,6 +73,12 @@
         const move = options.querySelector('.btn-move')?.closest('.btn-group');
         if (move) move.before(group); else options.append(group);
     };
+
+    // bloecks mit Ablageflächen: bloecks zieht auch in, aus und zwischen den Spalten – dann kein eigenes Ziehen
+    const zones = () => !!(window.rex?.bloecks?.enable_drag_drop && rex.bloecks.dropzones && rex.fluid_columns_bloecks_groups !== false && !document.getElementById('REX_FORM'));
+    const wrapperOf = (li) => li.closest('li.bloecks-dragdrop, li.fc-be-nodrag');
+    const pin = (wrap, on) => wrap?.classList.replace(on ? 'bloecks-dragdrop' : 'fc-be-nodrag', on ? 'fc-be-nodrag' : 'bloecks-dragdrop');
+    const refreshBloecks = () => { if (zones() && window.BLOECKS?.init) { BLOECKS.destroy(); BLOECKS.init(); } };
 
     const build = (layoutLi) => {
         const id = layoutLi.dataset.fcLayout;
@@ -89,15 +101,19 @@
             label.textContent = preview?.querySelector(`[data-fc-col="${i + 1}"] strong`)?.textContent || `Spalte ${i + 1}`;
             const ul = document.createElement('ul');
             ul.className = 'rex-slices fc-be-gcol-list';
+            if (zones()) {
+                ul.dataset.bloecksDropzone = `fluid_columns:${id}:${i + 1}`;
+                ul.dataset.bloecksReject = '.fc-be-layout';
+            }
             const foot = document.createElement('div');
             foot.className = 'fc-be-gcol-foot';
-            const add = preview?.querySelector(`[data-fc-col="${i + 1}"] select[data-fc-add]`);
+            const add = preview?.querySelector(`[data-fc-col="${i + 1}"] [data-fc-add]`);
             if (add) foot.append(add);
             col.append(label, ul, foot);
             grid.append(col);
             return ul;
         });
-        row.originalOrder = items;
+        row.originalOrder = [];
         items.forEach((li) => {
             const list = lists[Math.min(widths.length, +li.dataset.fcCol || 1) - 1];
             if (li.querySelector('#REX_FORM')) {
@@ -108,7 +124,13 @@
                 list.append(ph);
                 return;
             }
-            list.append(li);
+            // mit Ablageflächen wandert der bloecks-Wrapper mit (er enthält auch die Einfügestelle davor)
+            const unit = zones() ? (wrapperOf(li) || li) : li;
+            if (!row.originalOrder.includes(unit)) {
+                row.originalOrder.push(unit);
+                list.append(unit);
+            }
+            if (unit !== li) pin(unit, false);
             compact(li);
         });
         lists.forEach((ul) => {
@@ -123,6 +145,7 @@
         layoutLi.after(row);
         layoutLi.classList.add('fc-be-is-grid');
         grips(layoutLi, row, grid);
+        if (!zones()) sortable(layoutLi, row, grid, lists);
     };
 
     // ------------------------------------------------------------------ Greifer für die Spaltenbreiten
@@ -268,18 +291,154 @@
         else window.addEventListener('resize', place);
     };
 
+    // ------------------------------------------------------------------ Ziehen in und zwischen den Spalten
+    // Ohne Bibliothek, mit Pointer-Events (Maus, Stift, Touch): Block am Kopf greifen, ein Platzhalter zeigt die
+    // Zielstelle in einer der Spalten desselben Spalten-Blocks. Esc bricht ab, am Fensterrand wird gescrollt.
+    // Nach dem Ablegen speichert die API Reihenfolge und Spalten, dann lädt die Seite neu (Menüs und Vorschau passen
+    // so sicher zum neuen Stand). Aus dem Spalten-Block heraus geht es nicht – dafür gibt es „Aus den Spalten lösen“.
+    const NO_DRAG = 'a, button, input, select, textarea, label, .btn, .dropdown-menu, [data-toggle], [contenteditable]';
+    const sortable = (layoutLi, row, grid, lists) => {
+        const api = layoutLi.dataset.fcOrder;
+        if (!api || document.getElementById('REX_FORM')) return;
+        grid.classList.add('fc-be-grid--sortable');
+        let status = row.querySelector('.fc-be-gridstatus');
+        if (!status) {
+            status = document.createElement('p');
+            status.className = 'fc-be-gridstatus';
+            status.setAttribute('role', 'status');
+            row.append(status);
+        }
+        const snapshot = () => lists.map((ul) => [...ul.querySelectorAll(':scope > li.fc-be-child')]
+            .map((li) => (/^slice(\d+)$/.exec(li.id) || [])[1]).filter(Boolean));
+
+        const save = async (order) => {
+            const body = new URLSearchParams({ fc_order: JSON.stringify(Object.fromEntries(order.map((ids, i) => [i + 1, ids]))) });
+            try {
+                const r = await fetch(api, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const data = await r.json().catch(() => null);
+                if (!r.ok || !data?.ok) throw new Error(data?.message || 'Nicht gespeichert – bitte die Seite neu laden.');
+                status.textContent = data.message;
+                sessionStorage.setItem('fluid_columns_scroll', String(window.scrollY));
+                window.location.reload();
+            } catch (e) {
+                status.textContent = e.message;
+                status.classList.add('fc-be-gridstatus--error');
+                setTimeout(() => window.location.reload(), 2500);
+            }
+        };
+
+        // Zielstelle: Spalte unter dem Zeiger (waagerecht), darin vor dem ersten Block, dessen Mitte tiefer liegt
+        const target = (x, y, placeholder) => {
+            const ul = lists.find((l) => {
+                const r = l.closest('.fc-be-gcol').getBoundingClientRect();
+                return x >= r.left && x <= r.right;
+            });
+            if (!ul) return null;
+            const before = [...ul.querySelectorAll(':scope > li.fc-be-child')].find((li) => {
+                if (li.classList.contains('fc-be-dragging')) return false;
+                const r = li.getBoundingClientRect();
+                return y < r.top + r.height / 2;
+            });
+            return { ul, before: before || null, same: before === placeholder };
+        };
+
+        const HEADER = 'li.fc-be-child header.panel-heading, li.fc-be-child .rex-section-header';
+        // bloecks zieht ganze Blöcke am .panel-heading – innerhalb des Rasters übernehmen wir, damit nicht der
+        // Spalten-Block selbst mitwandert (Ereignis erreicht bloecks' Sortable dann gar nicht erst)
+        ['mousedown', 'touchstart'].forEach((type) => grid.addEventListener(type, (e) => {
+            if (e.target.closest(HEADER) && !e.target.closest(NO_DRAG)) e.stopPropagation();
+        }));
+        grid.addEventListener('pointerdown', (e) => {
+            const header = e.target.closest(HEADER);
+            if (!header || e.target.closest(NO_DRAG) || !grid.contains(header)) return;
+            e.stopPropagation();
+            if (e.button !== 0) return;
+            const li = header.closest('li.fc-be-child');
+            const start = { x: e.clientX, y: e.clientY };
+            const before = snapshot();
+            let drag = null;
+            let scrollTimer = 0;
+            let lastY = e.clientY;
+
+            const begin = () => {
+                const r = li.getBoundingClientRect();
+                const placeholder = document.createElement('li');
+                placeholder.className = 'fc-be-drop';
+                placeholder.style.height = `${r.height}px`; // genau so groß wie der Block: nichts springt beim Anheben
+                const cs = getComputedStyle(li);
+                placeholder.style.margin = `${cs.marginTop} 0 ${cs.marginBottom}`;
+                placeholder.setAttribute('aria-hidden', 'true');
+                li.after(placeholder);
+                li.classList.add('fc-be-dragging');
+                Object.assign(li.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, zIndex: 1040, pointerEvents: 'none' });
+                grid.style.minHeight = `${grid.offsetHeight}px`; // Spalten-Block schrumpft beim Verschieben nicht
+                grid.classList.add('fc-be-grid--sorting');
+                drag = { placeholder, dx: start.x - r.left, dy: start.y - r.top };
+            };
+            const move = (ev) => {
+                if (!drag) {
+                    if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 6) return;
+                    begin();
+                }
+                ev.preventDefault();
+                lastY = ev.clientY;
+                li.style.left = `${ev.clientX - drag.dx}px`;
+                li.style.top = `${ev.clientY - drag.dy}px`;
+                const t = target(ev.clientX, ev.clientY, drag.placeholder);
+                if (t && !t.same) {
+                    if (t.before) t.before.before(drag.placeholder); else t.ul.append(drag.placeholder);
+                }
+            };
+            // am oberen/unteren Fensterrand weiter scrollen
+            scrollTimer = setInterval(() => {
+                if (!drag) return;
+                const edge = 60;
+                if (lastY < edge) window.scrollBy(0, -12);
+                else if (lastY > window.innerHeight - edge) window.scrollBy(0, 12);
+            }, 30);
+            const finish = (commit) => {
+                clearInterval(scrollTimer);
+                document.removeEventListener('pointermove', move);
+                document.removeEventListener('pointerup', up);
+                document.removeEventListener('pointercancel', cancel);
+                document.removeEventListener('keydown', key, true);
+                if (!drag) return;
+                if (commit) drag.placeholder.replaceWith(li); else drag.placeholder.remove();
+                li.classList.remove('fc-be-dragging');
+                li.removeAttribute('style');
+                grid.classList.remove('fc-be-grid--sorting');
+                grid.style.minHeight = '';
+                // Klick nach dem Ziehen nicht als Klick auf den Kopf werten
+                li.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
+                const after = snapshot();
+                if (commit && JSON.stringify(after) !== JSON.stringify(before)) save(after);
+            };
+            const up = () => finish(true);
+            const cancel = () => finish(false);
+            const key = (k) => { if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); finish(false); } };
+            document.addEventListener('pointermove', move, { passive: false });
+            document.addEventListener('pointerup', up);
+            document.addEventListener('pointercancel', cancel);
+            document.addEventListener('keydown', key, true);
+        });
+    };
+
     const unbuild = (layoutLi) => {
         const id = layoutLi.dataset.fcLayout;
         const row = document.querySelector(`[data-fc-grid="${id}"]`);
         if (!row) return;
         const preview = layoutLi.querySelector(`[data-fc-preview="${id}"]`);
         row.querySelectorAll('.fc-be-gcol').forEach((col, i) => {
-            const add = col.querySelector('select[data-fc-add]');
+            const add = col.querySelector('[data-fc-add]');
             const target = preview?.querySelector(`[data-fc-col="${i + 1}"]`);
             if (add && target) target.append(add);
         });
         let anchor = row;
-        (row.originalOrder || []).forEach((li) => { if (!li.querySelector('#REX_FORM')) { anchor.after(li); } anchor = li; });
+        (row.originalOrder || []).forEach((li) => {
+            if (!li.querySelector('#REX_FORM')) anchor.after(li);
+            if (li.matches('li.bloecks-dragdrop')) pin(li, true); // in der Liste werden Spaltenblöcke nicht einzeln gezogen
+            anchor = li;
+        });
         row.remove();
         layoutLi.classList.remove('fc-be-is-grid');
     };
@@ -287,6 +446,7 @@
     const apply = () => {
         const mode = view();
         document.querySelectorAll('li.fc-be-layout.rex-slice-output').forEach((li) => (mode === 'grid' ? build(li) : unbuild(li)));
+        refreshBloecks();
         document.querySelectorAll('[data-fc-view]').forEach((b) => {
             const on = b.dataset.fcView === mode;
             b.classList.toggle('active', on);
@@ -364,8 +524,23 @@
         });
     };
 
+    // bloecks zieht: Höhe der Spalten-Blöcke einfrieren – verlässt ein Block eine Spalte, schrumpft der Bereich sonst
+    // schon vor dem Ablegen und die Seite springt
+    document.addEventListener('bloecks:dragstart', () => {
+        document.querySelectorAll('.fc-be-grid').forEach((g) => { g.style.minHeight = `${g.offsetHeight}px`; });
+    });
+    document.addEventListener('bloecks:dragend', () => {
+        document.querySelectorAll('.fc-be-grid').forEach((g) => { g.style.minHeight = ''; });
+    });
+
     const init = () => {
         pinChildren();
+        // nach dem Ziehen in den Spalten: an derselben Stelle weiter
+        const y = sessionStorage.getItem('fluid_columns_scroll');
+        if (null !== y) {
+            sessionStorage.removeItem('fluid_columns_scroll');
+            requestAnimationFrame(() => window.scrollTo(0, +y));
+        }
         apply();
         dialog();
     };

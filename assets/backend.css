@@ -163,8 +163,21 @@ body.rex-theme-dark .fc-input-preset { border-color: #3a4a5a; }
     background: var(--fc-accent);
     color: var(--fc-on-accent);
 }
-.fc-be-dialog-close { border: 0; background: transparent; color: var(--fc-on-accent); font-size: 18px; line-height: 1; cursor: pointer; }
+.fc-be-dialog-close {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 36px; height: 36px; margin: -6px -6px -6px 0; padding: 0;
+    border: 0; border-radius: 4px; background: transparent; color: var(--fc-on-accent);
+    font-size: 22px; line-height: 1; cursor: pointer;
+}
+.fc-be-dialog-close:hover { background: rgba(255, 255, 255, .2); }
+.fc-be-dialog-close:focus-visible { outline: 2px solid var(--fc-on-accent); outline-offset: -2px; }
 li.fc-be-placeholder { list-style: none; }
+
+/* Blöcke eines offline geschalteten Spaltenblocks: gedimmt mit gestricheltem Rahmen, bei Hover/Fokus und im Dialog normal */
+.rex-slice-output.fc-be-parent-offline:not(.fc-be-modal) { outline: 2px dashed var(--fc-offline-border, #aab2bd); outline-offset: -2px; border-radius: 3px; }
+.rex-slice-output.fc-be-parent-offline:not(.fc-be-modal) > * { opacity: .55; filter: grayscale(.6); transition: opacity .15s, filter .15s; }
+.rex-slice-output.fc-be-parent-offline:is(:hover, :focus-within) > * { opacity: 1; filter: none; }
+body.rex-theme-dark { --fc-offline-border: #5b6878; }
 body.rex-theme-dark .fc-be-grid { border-color: #3a4a5a; background: rgba(59, 130, 196, .08); }
 body.rex-theme-dark .fc-be-gcol { background: rgba(0, 0, 0, .15); }
 body.rex-theme-dark .rex-slice.fc-be-modal { background: #1f2a35; }
@@ -221,8 +234,14 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
    „Block in Spalte N hinzufügen“ unten in jeder Spalte), Platz über jedem Block für die schwebende Werkzeugleiste,
    Layout-Block und Spalten als eine Fläche */
 .fc-be-gcol li.rex-slice-select { display: none !important; }
-.fc-be-gcol-list > li.rex-slice-output { margin: 30px 0 0; }
-.fc-be-gcol-list > li.rex-slice-output:first-child { margin-top: 22px; }
+.fc-be-gcol-list > li.rex-slice-output, .fc-be-gcol-list > li.bloecks-dragdrop { margin: 30px 0 0; }
+.fc-be-gcol-list > li.rex-slice-output:first-child, .fc-be-gcol-list > li.bloecks-dragdrop:first-child { margin-top: 22px; }
+.fc-be-gcol-list > li.bloecks-dragdrop { list-style: none; }
+.fc-be-gcol-list .bloecks-slice-container { margin: 0; padding: 0; }
+/* bloecks zieht: Spalten als Ablagefläche zeigen – nur Umriss, ändert das Layout nicht (sonst springt die Seite) */
+/* Platzhalter in den Spalten zusammengefaltet: gleich hoch in jeder Spaltenbreite, der Spalten-Block wächst nicht */
+[data-bloecks-dropzone] > li.bloecks-sortable-ghost { height: 56px; max-height: 56px; overflow: hidden; padding: 0; }
+.bloecks-drag-active [data-bloecks-dropzone] { border-radius: 6px; outline: 2px dashed color-mix(in srgb, var(--fc-accent) 45%, transparent); outline-offset: 4px; }
 .fc-be-gcol li.rex-slice-output > section,
 .fc-be-gcol li.rex-slice-output .panel { margin-bottom: 0; }
 .fc-be-gcol li.rex-slice-output header.panel-heading { padding-top: 6px; padding-bottom: 6px; }
@@ -236,7 +255,10 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
 .fc-be-grid { border: 1px solid #d5dbe0; border-top: 0; border-radius: 0 0 4px 4px; }
 
 /* „⋯“-Menü in der Werkzeugleiste eines Spaltenblocks */
-.fc-be-more .dropdown-menu { min-width: 220px; padding: 4px 0; }
+.fc-be-more .dropdown-menu {
+    min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: 4px 0;
+    z-index: 1035; /* über der Navigation (1029) und den Greifern */
+}
 .fc-be-more .dropdown-menu > li > .btn {
     display: block;
     width: 100%;
@@ -247,13 +269,18 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
     color: inherit;
     text-align: left;
     font-size: 13px;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
+/* lange Zusatzangabe (z. B. Herkunft beim bloecks-Einfügen) klein unter dem Namen */
+.fc-be-more-hint { display: block; margin: 2px 0 0 1.3em; font-size: 11px; line-height: 1.35; opacity: .75; }
 .fc-be-more .dropdown-menu > li > .btn:hover,
 .fc-be-more .dropdown-menu > li > .btn:focus { background: rgba(59, 130, 196, .12); }
 .fc-be-more .dropdown-menu > li > .btn-delete { color: #c9302c; }
 .fc-be-more .dropdown-menu > li > .btn .rex-icon { width: 1.3em; text-align: center; }
 .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options:has(.open) { opacity: 1; pointer-events: auto; }
+/* Block mit offenem Menü nach vorn, damit das Menü nicht unter Nachbarn oder Greifern liegt */
+.fc-be-gcol li.rex-slice-output:has(.fc-be-more.open) { position: relative; z-index: 1035; }
 
 /* bloecks: Blöcke einer Gruppe nicht einzeln ziehen (sie laufen mit ihrem Layout mit) */
 li.fc-be-child .bloecks-drag-handle { display: none; }
@@ -337,3 +364,29 @@ body.rex-theme-dark .fc-input-preset:has(input:checked) .fc-input-bars span { ba
 /* Raster mit verstellbaren Breiten in der Auswahl */
 .fc-input-adjustable { color: var(--fc-accent-text); font-weight: 700; margin-left: 2px; }
 .fc-input-widths { margin-top: 15px; max-width: 420px; }
+
+/* ------------------------------------------------------------------ Ziehen in den Spalten */
+.fc-be-grid--sortable li.fc-be-child header.panel-heading { cursor: grab; }
+.fc-be-grid--sortable li.fc-be-child header.panel-heading :is(a, button, .btn) { cursor: pointer; }
+.fc-be-grid--sorting, .fc-be-grid--sorting * { cursor: grabbing !important; }
+/* jede Spalte ist ein Ziel, auch eine leere – Höhe immer gleich, beim Ziehen nur ein Umriss (kein Springen) */
+.fc-be-gcol-list { min-height: 48px; }
+.fc-be-grid--sorting .fc-be-gcol-list {
+    border-radius: 6px;
+    outline: 2px dashed color-mix(in srgb, var(--fc-accent) 45%, transparent); outline-offset: 2px;
+}
+.fc-be-grid--sortable li.fc-be-child header.panel-heading { touch-action: none; user-select: none; }
+li.fc-be-child.fc-be-dragging {
+    list-style: none; max-height: 140px; overflow: hidden; background: #fff; border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .28); transform: rotate(-1deg); cursor: grabbing;
+}
+li.fc-be-child.fc-be-dragging .rex-panel-options { visibility: hidden; }
+li.fc-be-child.fc-be-dragging::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 40px; background: linear-gradient(transparent, #fff);
+}
+li.fc-be-drop {
+    list-style: none; margin: 0 0 10px; border-radius: 6px;
+    border: 2px dashed var(--fc-accent); background: color-mix(in srgb, var(--fc-accent) 10%, transparent);
+}
+@media (forced-colors: active) { li.fc-be-drop { border-color: Highlight; } }
+.fc-be-grid--sorting li.fc-be-child .rex-panel-options { visibility: hidden; }

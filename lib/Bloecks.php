@@ -70,6 +70,7 @@ final class Bloecks
     public static function pastePriority(rex_extension_point $ep): int
     {
         $priority = (int) $ep->getSubject();
+        Columns::snapshot((int) $ep->getParam('article_id'), (int) $ep->getParam('clang_id'), (int) $ep->getParam('revision'), 'bloecks_paste');
         if (!self::containsLayout((array) $ep->getParam('slices'))) {
             return $priority;
         }
@@ -125,6 +126,7 @@ final class Bloecks
         $order = array_map('intval', (array) $ep->getSubject());
         $articleId = (int) $ep->getParam('article_id');
         $clang = (int) $ep->getParam('clang_id');
+        Columns::snapshot($articleId, $clang, Backend::revisionOf($order[0] ?? 0), 'bloecks_order');
 
         $entries = [];
         $children = [];
@@ -140,6 +142,16 @@ final class Bloecks
             return $order;
         }
 
+        // Spaltenansicht mit Ablageflächen: Blöcke in Spalten werden mitgezogen, die Spalte kommt aus der Ablagefläche
+        $zones = (array) $ep->getParam('dropzones', []);
+        if (array_filter($order, static fn (int $id): bool => ($entries[$id]['parent'] ?? 0) > 0)) {
+            if (self::columnsFromZones($order, $entries, $zones)) {
+                Columns::forget($articleId, $clang);
+            }
+
+            return $order;
+        }
+
         $out = [];
         foreach ($order as $id) {
             if (($entries[$id]['parent'] ?? 0) > 0) {
@@ -152,6 +164,43 @@ final class Bloecks
         }
 
         return $out;
+    }
+
+    /**
+     * Spalte je Block aus seiner Ablagefläche (fluid_columns:<layout>:<spalte>); nur direkt hinter dem eigenen Layout,
+     * sonst außerhalb der Spalten.
+     *
+     * @param list<int> $order
+     * @param array<int, array<string, mixed>> $entries
+     * @param array<int|string, string> $zones
+     */
+    private static function columnsFromZones(array $order, array $entries, array $zones): bool
+    {
+        $layout = 0;
+        $changed = false;
+        foreach ($order as $id) {
+            $entry = $entries[$id] ?? null;
+            if (null === $entry) {
+                continue;
+            }
+            if ($entry['layout']) {
+                $layout = $id;
+                continue;
+            }
+            $col = 0;
+            if ($layout > 0 && preg_match('/^fluid_columns:(\d+):(\d+)$/', (string) ($zones[$id] ?? ''), $m) && (int) $m[1] === $layout) {
+                $col = (int) $m[2];
+            }
+            if (0 === $col) {
+                $layout = 0;
+            }
+            if ($col !== $entry['col']) {
+                Columns::writeColumn($id, $col);
+                $changed = true;
+            }
+        }
+
+        return $changed;
     }
 
     /** @param list<array<string, mixed>> $slices */

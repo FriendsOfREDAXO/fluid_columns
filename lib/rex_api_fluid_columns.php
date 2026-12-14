@@ -22,7 +22,7 @@ class rex_api_fluid_columns extends rex_api_function
 
     public function execute(): rex_api_result
     {
-        if ('widths' !== rex_request('fc_action', 'string')) {
+        if (!in_array(rex_request('fc_action', 'string'), ['widths', 'order'], true)) {
             return $this->run();
         }
         try {
@@ -62,15 +62,25 @@ class rex_api_fluid_columns extends rex_api_function
             throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
         }
 
+        // Arbeitsversion aktiv: Live-Version nur mit Recht darauf (wie im Core)
+        if (0 === $revision && rex_plugin::get('structure', 'version')->isAvailable() && !$user->hasPerm('version[live_version]')) {
+            throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
+        }
+
         Columns::forget($articleId, $clang);
         $action = rex_request('fc_action', 'string');
+        if (in_array($action, ['widths', 'col', 'move', 'order'], true)) {
+            Columns::snapshot($articleId, $clang, $revision, $action);
+        }
         if ('widths' === $action) {
             $message = $this->saveWidths($user, $articleId, $clang, $revision, $sliceId, rex_request('fc_widths', 'string', ''));
             rex_article_cache::delete($articleId, $clang);
 
             return new rex_api_result(true, $message);
         }
-        if ('col' === $action) {
+        if ('order' === $action) {
+            $message = $this->order($articleId, $clang, $revision, $sliceId, rex_request('fc_order', 'string', ''));
+        } elseif ('col' === $action) {
             $message = $this->column($articleId, $clang, $revision, $sliceId, rex_request('fc_col', 'int', 0));
         } elseif ('move' === $action) {
             $message = $this->move($articleId, $clang, $revision, $sliceId, 'up' === rex_request('fc_dir', 'string') ? -1 : 1);
@@ -87,10 +97,6 @@ class rex_api_fluid_columns extends rex_api_function
 
     private function saveWidths(rex_user $user, int $articleId, int $clang, int $revision, int $sliceId, string $widths): string
     {
-        // Live-Version nur mit Recht darauf (wie im Core, wenn die Arbeitsversion aktiv ist)
-        if (0 === $revision && rex_plugin::get('structure', 'version')->isAvailable() && !$user->hasPerm('version[live_version]')) {
-            throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
-        }
         $entry = Columns::entry($articleId, $clang, $revision, $sliceId);
         if (!$entry || !$entry['layout']) {
             throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_found'));
@@ -112,6 +118,51 @@ class rex_api_fluid_columns extends rex_api_function
 
         return $units ? rex_i18n::rawMsg('fluid_columns_api_widths_saved', implode(' · ', array_map(static fn (int $u): string => $u . '/' . $preset['steps'], $units)))
             : rex_i18n::msg('fluid_columns_api_widths_reset');
+    }
+
+    /**
+     * Ziehen in den Spalten: neue Reihenfolge und Spalte aller Blöcke eines Spalten-Blocks.
+     * Erwartet JSON {"1": [ids], "2": [ids], …}; es müssen genau die Blöcke dieses Spalten-Blocks sein.
+     */
+    private function order(int $articleId, int $clang, int $revision, int $layoutId, string $json): string
+    {
+        [$list, $index] = $this->locate($articleId, $clang, $revision, $layoutId);
+        if (!$list[$index]['layout']) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_found'));
+        }
+        $preset = Layout::preset((string) $list[$index]['preset']);
+        $children = array_column(Columns::children($articleId, $clang, $revision, $layoutId), 'id');
+
+        $data = json_decode($json, true);
+        $new = [];
+        $cols = [];
+        foreach (is_array($data) ? $data : [] as $col => $ids) {
+            $col = (int) $col;
+            if ($col < 1 || $col > $preset['columns'] || !is_array($ids)) {
+                throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_order_changed'));
+            }
+            foreach ($ids as $id) {
+                $new[] = (int) $id;
+                $cols[(int) $id] = $col;
+            }
+        }
+        $a = $new;
+        $b = $children;
+        sort($a);
+        sort($b);
+        if (!$new || $a !== $b) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_order_changed'));
+        }
+
+        // die Blöcke einer Gruppe stehen direkt hinter ihrem Spalten-Block
+        $ids = array_column($list, 'id');
+        array_splice($ids, $index + 1, count($children), $new);
+        $this->writeOrder($ids);
+        foreach ($cols as $id => $col) {
+            Columns::writeColumn($id, $col);
+        }
+
+        return rex_i18n::msg('slice_moved');
     }
 
     private function column(int $articleId, int $clang, int $revision, int $sliceId, int $col): string

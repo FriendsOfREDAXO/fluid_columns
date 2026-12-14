@@ -29,7 +29,7 @@ Text            (keine Spalte – wieder normal auf der Seite)
 Die Gruppe endet beim ersten Block ohne Spalte. Auf der Website gibt der Spalten-Block die Blöcke seiner Spalten im
 gewählten Raster aus. Dadurch:
 
-- funktionieren alle Module in Spalten wie überall sonst (Eingabe, Ausgabe, Rechte, online/offline, Aktionen)
+- funktionieren alle Module in Spalten wie überall sonst (Eingabe, Ausgabe, Rechte, online/offline, Aktionen). Ist der Spalten-Block offline, erscheint die ganze Gruppe nicht im Frontend; im Backend sind seine Blöcke gedimmt.
 - sehen Medien in Verwendung, Suche, Kopieren von Artikeln und Sprachen die Blöcke wie jeden anderen Block
 - bleibt beim späteren Wechsel zu fluid (REDAXO 6) das Datenmodell gleich
 
@@ -71,6 +71,14 @@ Linkmap, Auswahllisten). Esc oder ✕ wirken wie „Abbrechen“.
   <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/dialog.png" alt="Block in Spalte 1 als Dialog bearbeiten" width="720">
 </picture>
 
+**Historie und Arbeitsversion:** Jede Änderung an Spalten und Reihenfolge legt vorher einen Schnappschuss in der
+Historie an (structure/history) und lässt sich dort zurücknehmen. Die Vorschau eines alten Stands zeigt die Spalten
+so, wie sie damals waren. Mit Arbeitsversion (structure/version, auch zusammen mit workversion) wirkt alles auf die
+gerade bearbeitete Version; Spalten und Breiten gehen beim Übernehmen in die Live-Version mit.
+
+**Modulauswahl:** „Block in Spalte N hinzufügen“ ist dieselbe Auswahl wie „Block hinzufügen“ (Core-Fragment
+`module_select.php`). Ist module_organizer installiert, öffnet sich dessen Dialog.
+
 Die Gruppen halten sich selbst stimmig, auch nach Einfügen mit bloecks: Ein Block ohne Spalte mitten in einer Gruppe
 kommt in die Spalte des nächsten Blocks; ein Block mit Spalte ohne Spalten-Block davor steht wieder normal auf der Seite.
 
@@ -81,10 +89,26 @@ Ab bloecks 5.4.0 bleiben ein Spalten-Block und seine Blöcke immer beisammen:
 - **Kopieren/Ausschneiden** eines Spalten-Blocks nimmt alle seine Blöcke mit.
 - **Einfügen:** Ein Spalten-Block landet nie mitten in anderen Spalten, sondern dahinter. Ein einzelner Block übernimmt
   die Spalte an der Stelle, an der er eingefügt wird (außerhalb von Spalten keine).
-- **Ziehen:** Ein Spalten-Block nimmt seine Blöcke mit. Blöcke in Spalten werden nicht einzeln gezogen, dafür gibt es
-  „In Spalte N“ und die Pfeile.
+- **Ziehen:** Ein Spalten-Block nimmt seine Blöcke mit (am Kopf des Spalten-Blocks greifen). Ab bloecks 5.4.0 lassen
+  sich in der Spaltenansicht außerdem Blöcke in eine Spalte, aus den Spalten heraus und zwischen Spalten ziehen
+  (bloecks-Ablageflächen). In der Listenansicht bleiben Blöcke in Spalten an ihrem Spalten-Block.
 
 Mit älteren bloecks-Versionen lassen sich Spalten-Blöcke weder kopieren, ausschneiden noch ziehen.
+
+### Blöcke in den Spalten ziehen
+
+In der Spaltenansicht lässt sich jeder Block am Kopf greifen und innerhalb seiner Spalte umsortieren oder in eine andere
+Spalte desselben Spalten-Blocks ziehen, auch in eine leere. Ein Platzhalter zeigt die Zielstelle. Nach dem Ablegen wird
+gespeichert (mit Schnappschuss für die Historie) und die Seite neu geladen.
+
+Es zieht immer genau ein Mechanismus:
+
+- **bloecks ab 5.4.0 mit Drag & Drop:** bloecks übernimmt alles – ganze Spalten-Blöcke, Blöcke zwischen den Spalten,
+  von außen in eine Spalte und aus den Spalten heraus. Ein Spalten-Block lässt sich nicht in eine Spalte ziehen.
+- **ohne bloecks (oder älteres bloecks, Drag & Drop aus):** das eigene Ziehen von fluid_columns (ohne Bibliothek, mit Maus,
+  Stift und Touch) innerhalb eines Spalten-Blocks; aus dem Spalten-Block heraus geht es dann über „Aus den Spalten lösen“.
+
+Ohne Maus gibt es „In Spalte N“ und die Pfeile im ⋯-Menü.
 
 ### Spaltenbreiten mit Greifern
 
