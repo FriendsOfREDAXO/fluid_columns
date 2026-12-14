@@ -1,0 +1,157 @@
+<?php
+
+use KLXM\FluidColumns\Columns;
+
+/**
+ * Backend: Spalte eines Blocks wechseln, aus den Spalten lösen, Blöcke und ganze Layouts verschieben.
+ *
+ * @internal
+ */
+class rex_api_fluid_columns extends rex_api_function
+{
+    protected $published = false;
+
+    public function execute(): rex_api_result
+    {
+        $sliceId = rex_request('slice_id', 'int');
+        $sql = rex_sql::factory();
+        $sql->setQuery('SELECT * FROM ' . rex::getTable('article_slice') . ' WHERE id = ?', [$sliceId]);
+        if (1 !== $sql->getRows()) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_found'));
+        }
+        $articleId = (int) $sql->getValue('article_id');
+        $clang = (int) $sql->getValue('clang_id');
+        $revision = (int) $sql->getValue('revision');
+        $moduleId = (int) $sql->getValue('module_id');
+
+        $user = rex::requireUser();
+        $article = rex_article::get($articleId, $clang);
+        if (!$article || !$user->getComplexPerm('structure')->hasCategoryPerm($article->getCategoryId())
+            || !$user->getComplexPerm('modules')->hasPerm($moduleId)) {
+            throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
+        }
+
+        Columns::forget($articleId, $clang);
+        $action = rex_request('fc_action', 'string');
+        if ('col' === $action) {
+            $message = $this->column($articleId, $clang, $revision, $sliceId, rex_request('fc_col', 'int', 0));
+        } elseif ('move' === $action) {
+            $message = $this->move($articleId, $clang, $revision, $sliceId, 'up' === rex_request('fc_dir', 'string') ? -1 : 1);
+        } else {
+            throw new rex_api_exception('unknown action');
+        }
+
+        Columns::forget($articleId, $clang);
+        Columns::heal($articleId, $clang, $revision);
+        rex_article_cache::delete($articleId, $clang);
+
+        return new rex_api_result(true, $message);
+    }
+
+    private function column(int $articleId, int $clang, int $revision, int $sliceId, int $col): string
+    {
+        [$list, $index] = $this->locate($articleId, $clang, $revision, $sliceId);
+        $entry = $list[$index];
+        if ($entry['layout']) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_no_nesting'));
+        }
+
+        if (0 === $col) {
+            if ($entry['parent'] > 0) {
+                // ans Ende der Gruppe, dann ohne Spalte → steht direkt unter dem Layout
+                $ids = array_column($list, 'id');
+                $last = $index;
+                foreach ($list as $i => $e) {
+                    if ($e['parent'] === $entry['parent']) {
+                        $last = $i;
+                    }
+                }
+                array_splice($ids, $index, 1);
+                array_splice($ids, $last, 0, [$sliceId]);
+                $this->writeOrder($ids);
+            }
+            Columns::writeColumn($sliceId, 0);
+
+            return rex_i18n::msg('fluid_columns_api_released');
+        }
+
+        $inGroup = $entry['parent'] > 0
+            || ($index > 0 && ($list[$index - 1]['layout'] || $list[$index - 1]['parent'] > 0));
+        if (!$inGroup) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_after_layout'));
+        }
+        Columns::writeColumn($sliceId, $col);
+
+        return rex_i18n::rawMsg('fluid_columns_api_moved_to', $col);
+    }
+
+    private function move(int $articleId, int $clang, int $revision, int $sliceId, int $dir): string
+    {
+        [$list, $index] = $this->locate($articleId, $clang, $revision, $sliceId);
+        $entry = $list[$index];
+        $ids = array_column($list, 'id');
+
+        if ($entry['parent'] > 0) {
+            // innerhalb der Spalte: mit dem vorigen/nächsten Block derselben Spalte tauschen
+            $siblings = [];
+            foreach ($list as $i => $e) {
+                if ($e['parent'] === $entry['parent'] && $e['col'] === $entry['col']) {
+                    $siblings[] = $i;
+                }
+            }
+            $pos = array_search($index, $siblings, true);
+            $other = $siblings[$pos + $dir] ?? null;
+            if (null === $other) {
+                throw new rex_api_exception(rex_i18n::msg('slice_moved_error'));
+            }
+            [$ids[$index], $ids[$other]] = [$ids[$other], $ids[$index]];
+            $this->writeOrder($ids);
+
+            return rex_i18n::msg('slice_moved');
+        }
+
+        // oben auf der Seite: Einheiten (Layout mit seinen Blöcken oder einzelner Block) tauschen
+        $units = [];
+        $unitOf = null;
+        foreach ($list as $e) {
+            if ($e['parent'] > 0) {
+                $units[count($units) - 1][] = $e['id'];
+                continue;
+            }
+            $units[] = [$e['id']];
+            if ($e['id'] === $sliceId) {
+                $unitOf = count($units) - 1;
+            }
+        }
+        $target = $unitOf + $dir;
+        if (null === $unitOf || !isset($units[$target])) {
+            throw new rex_api_exception(rex_i18n::msg('slice_moved_error'));
+        }
+        [$units[$unitOf], $units[$target]] = [$units[$target], $units[$unitOf]];
+        $this->writeOrder(array_merge(...$units));
+
+        return rex_i18n::msg('slice_moved');
+    }
+
+    /** @return array{0: list<array<string, mixed>>, 1: int} */
+    private function locate(int $articleId, int $clang, int $revision, int $sliceId): array
+    {
+        foreach (Columns::map($articleId, $clang, $revision) as $list) {
+            foreach ($list as $i => $e) {
+                if ($e['id'] === $sliceId) {
+                    return [$list, $i];
+                }
+            }
+        }
+        throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_found'));
+    }
+
+    /** @param list<int> $ids Slices eines ctypes in neuer Reihenfolge */
+    private function writeOrder(array $ids): void
+    {
+        $sql = rex_sql::factory();
+        foreach (array_values($ids) as $i => $id) {
+            $sql->setQuery('UPDATE ' . rex::getTable('article_slice') . ' SET priority = ? WHERE id = ?', [$i + 1, $id]);
+        }
+    }
+}

@@ -1,0 +1,232 @@
+/*
+ * fluid_columns – Backend „Inhalte bearbeiten“
+ *
+ * - Ansicht „Spalten“: Die Blöcke eines Layouts stehen nebeneinander in ihren Spalten (Breiten aus dem Raster).
+ *   „Untereinander“ zeigt sie wie gewohnt in der Liste. Die Wahl gilt für alle Layouts und bleibt gespeichert.
+ * - Bearbeiten oder Neuanlegen eines Spaltenblocks: Das Formular öffnet sich in einem Dialog über den Spalten,
+ *   die Spalten bleiben nebeneinander. Esc und ✕ wirken wie „Abbrechen“.
+ * - „Block in Spalte N hinzufügen …“ öffnet die Eingabe des gewählten Moduls.
+ * Ohne Script: Blöcke untereinander, wie im Core.
+ */
+(() => {
+    const KEY = 'fluid_columns_view';
+    const view = () => localStorage.getItem(KEY) || 'grid';
+
+    document.addEventListener('change', (event) => {
+        const select = event.target;
+        if (select.matches?.('select[data-fc-add]') && select.value) {
+            window.location.href = select.value;
+        }
+    });
+
+    // Werkzeugleiste eines Spaltenblocks: Bearbeiten, Status, ↑ ↓ bleiben sichtbar, der Rest kommt in „⋯“.
+    // Die Original-Knöpfe wandern ins Menü (Bestätigung beim Löschen, bloecks-Kopieren usw. funktionieren weiter).
+    const MORE = '.fc-be-btn, .bloecks-copy, .bloecks-cut, .bloecks-paste, .btn-delete';
+    const compact = (li) => {
+        const options = li.querySelector('header .rex-panel-options');
+        if (!options || options.querySelector('.fc-be-more')) return;
+        const moved = [...options.querySelectorAll(MORE)].sort((a, b) => a.classList.contains('btn-delete') - b.classList.contains('btn-delete'));
+        if (!moved.length) return;
+        const group = document.createElement('div');
+        group.className = 'btn-group btn-group-xs fc-be-more';
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'btn btn-default dropdown-toggle';
+        toggle.setAttribute('data-toggle', 'dropdown');
+        toggle.setAttribute('aria-haspopup', 'true');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('title', 'Weitere Aktionen');
+        toggle.innerHTML = '<span aria-hidden="true">⋯</span><span class="sr-only">Weitere Aktionen</span>';
+        const menu = document.createElement('ul');
+        menu.className = 'dropdown-menu dropdown-menu-right';
+        moved.forEach((btn) => {
+            const label = btn.querySelector('.sr-only')?.textContent.trim();
+            const text = btn.textContent.trim();
+            if (!text || text === label) {
+                // nur Symbol: sichtbaren Text ergänzen (Titel des Knopfs)
+                const span = document.createElement('span');
+                span.textContent = ' ' + (btn.getAttribute('title') || label || '');
+                btn.querySelector('.sr-only')?.remove();
+                btn.append(span);
+            }
+            if (btn.classList.contains('btn-delete')) {
+                const divider = document.createElement('li');
+                divider.className = 'divider';
+                divider.setAttribute('role', 'separator');
+                menu.append(divider);
+            }
+            const item = document.createElement('li');
+            item.append(btn);
+            menu.append(item);
+        });
+        group.append(toggle, menu);
+        options.querySelectorAll('.btn-group').forEach((g) => { if (!g.children.length) g.remove(); });
+        const move = options.querySelector('.btn-move')?.closest('.btn-group');
+        if (move) move.before(group); else options.append(group);
+    };
+
+    const build = (layoutLi) => {
+        const id = layoutLi.dataset.fcLayout;
+        if (document.querySelector(`[data-fc-grid="${id}"]`)) return;
+        const widths = (layoutLi.dataset.fcWidths || '1').split(',').map((w) => Math.max(1, +w || 1));
+        const preview = layoutLi.querySelector(`[data-fc-preview="${id}"]`);
+        const items = [...document.querySelectorAll(`li[data-fc-parent="${id}"]`)];
+
+        const row = document.createElement('li');
+        row.className = 'fc-be-gridrow';
+        row.dataset.fcGrid = id;
+        const grid = document.createElement('div');
+        grid.className = 'fc-be-grid';
+        grid.style.gridTemplateColumns = widths.map((w) => `minmax(0, ${w}fr)`).join(' ');
+        const lists = widths.map((w, i) => {
+            const col = document.createElement('div');
+            col.className = `fc-be-gcol fc-be-col-${i + 1}`;
+            const label = document.createElement('div');
+            label.className = 'fc-be-gcol-label';
+            label.textContent = preview?.querySelector(`[data-fc-col="${i + 1}"] strong`)?.textContent || `Spalte ${i + 1}`;
+            const ul = document.createElement('ul');
+            ul.className = 'rex-slices fc-be-gcol-list';
+            const foot = document.createElement('div');
+            foot.className = 'fc-be-gcol-foot';
+            const add = preview?.querySelector(`[data-fc-col="${i + 1}"] select[data-fc-add]`);
+            if (add) foot.append(add);
+            col.append(label, ul, foot);
+            grid.append(col);
+            return ul;
+        });
+        row.originalOrder = items;
+        items.forEach((li) => {
+            const list = lists[Math.min(widths.length, +li.dataset.fcCol || 1) - 1];
+            if (li.querySelector('#REX_FORM')) {
+                // wird gerade bearbeitet: bleibt im DOM an seinem Platz (Editoren wie TinyMCE vertragen kein Verschieben)
+                const ph = document.createElement('li');
+                ph.className = 'fc-be-placeholder';
+                ph.textContent = `„${li.querySelector('.rex-section-title, .panel-title')?.textContent.trim() || 'Block'}“ wird bearbeitet …`;
+                list.append(ph);
+                return;
+            }
+            list.append(li);
+            compact(li);
+        });
+        lists.forEach((ul) => {
+            if (!ul.querySelector('li.rex-slice-output')) {
+                const empty = document.createElement('p');
+                empty.className = 'fc-be-empty';
+                empty.textContent = preview?.querySelector('.fc-be-empty')?.textContent || '–';
+                ul.before(empty);
+            }
+        });
+        row.append(grid);
+        layoutLi.after(row);
+        layoutLi.classList.add('fc-be-is-grid');
+    };
+
+    const unbuild = (layoutLi) => {
+        const id = layoutLi.dataset.fcLayout;
+        const row = document.querySelector(`[data-fc-grid="${id}"]`);
+        if (!row) return;
+        const preview = layoutLi.querySelector(`[data-fc-preview="${id}"]`);
+        row.querySelectorAll('.fc-be-gcol').forEach((col, i) => {
+            const add = col.querySelector('select[data-fc-add]');
+            const target = preview?.querySelector(`[data-fc-col="${i + 1}"]`);
+            if (add && target) target.append(add);
+        });
+        let anchor = row;
+        (row.originalOrder || []).forEach((li) => { if (!li.querySelector('#REX_FORM')) { anchor.after(li); } anchor = li; });
+        row.remove();
+        layoutLi.classList.remove('fc-be-is-grid');
+    };
+
+    const apply = () => {
+        const mode = view();
+        document.querySelectorAll('li.fc-be-layout.rex-slice-output').forEach((li) => (mode === 'grid' ? build(li) : unbuild(li)));
+        document.querySelectorAll('[data-fc-view]').forEach((b) => {
+            const on = b.dataset.fcView === mode;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
+    };
+
+    document.addEventListener('click', (event) => {
+        const b = event.target.closest?.('[data-fc-view]');
+        if (!b) return;
+        localStorage.setItem(KEY, b.dataset.fcView);
+        apply();
+    });
+
+    // Formular eines Spaltenblocks (bearbeiten) oder eines neuen Blocks für eine Spalte als Dialog über den Spalten.
+    // Das Formular bleibt im DOM an seinem Platz; nur die Darstellung ist ein Dialog (CSS), damit Editoren und Widgets
+    // so funktionieren wie sonst auch.
+    const dialog = () => {
+        if (view() !== 'grid' || document.querySelector('.fc-be-modal')) return;
+        const form = document.getElementById('REX_FORM');
+        const li = form?.closest('li.rex-slice');
+        if (!li) return;
+        const params = new URL(location.href).searchParams;
+        const newCol = params.get('function') === 'add' ? +params.get('fc_col') : 0;
+        if (!li.dataset.fcParent && !newCol) return;
+
+        const title = li.querySelector('.rex-section-title, .panel-title')?.textContent.trim() || 'Block';
+        const back = () => {
+            const abort = [...form.querySelectorAll('a[href]')].find((a) => /abbrechen|cancel|abort/i.test(a.textContent + ' ' + a.className));
+            if (abort) { location.href = abort.href; return; }
+            const u = new URL(location.href);
+            ['function', 'module_id', 'fc_col', 'fc_layout'].forEach((k) => u.searchParams.delete(k));
+            location.href = u.href;
+        };
+
+        const backdrop = document.createElement('div');
+        backdrop.className = 'fc-be-backdrop';
+        const bar = document.createElement('div');
+        bar.className = 'fc-be-dialog-bar';
+        const strong = document.createElement('strong');
+        strong.id = 'fc-be-dialog-title';
+        strong.textContent = newCol ? `Neu in Spalte ${newCol}: ${title}` : (li.dataset.fcLabel ? `${li.dataset.fcLabel}: ${title}` : title);
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'fc-be-dialog-close';
+        close.setAttribute('aria-label', 'Schließen (wie Abbrechen)');
+        close.textContent = '✕';
+        close.addEventListener('click', back);
+        bar.append(strong, close);
+
+        li.classList.add('fc-be-modal');
+        li.setAttribute('role', 'dialog');
+        li.setAttribute('aria-modal', 'true');
+        li.setAttribute('aria-labelledby', 'fc-be-dialog-title');
+        li.prepend(bar);
+        li.before(backdrop);
+        document.documentElement.classList.add('fc-be-has-modal');
+        // Esc wie „Abbrechen“ – nicht, solange ein Widget eigene Fenster offen hat (Medien-/Linkauswahl, TinyMCE-Dialoge …)
+        // nur sichtbare zählen: manche Widgets (z. B. linkmap) lassen ihr Fenster versteckt im DOM
+        const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        const busy = () => [...document.querySelectorAll('dialog[open], .modal.in, .modal.show, .tox-dialog, .tox-menu, .dropdown-menu.open, .bootstrap-select.open, [aria-modal="true"]:not(.fc-be-modal)')].some(visible);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !busy()) back(); });
+        if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        li.scrollTop = 0;
+        setTimeout(() => form.querySelector('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true }), 50);
+    };
+
+    // bloecks Drag & Drop: Blöcke einer Gruppe werden nicht einzeln gezogen, sie laufen mit ihrem Layout mit
+    // Älteres bloecks ohne Gruppen-Unterstützung: auch Layouts nicht ziehen (die Blöcke liefen nicht mit)
+    const pinChildren = () => {
+        const groups = !window.rex || rex.fluid_columns_bloecks_groups !== false;
+        document.querySelectorAll(groups ? 'li.fc-be-child' : 'li.fc-be-child, li.fc-be-layout').forEach((li) => {
+            const wrap = document.querySelector('li.bloecks-dragdrop[data-slice-id="' + li.id.replace('slice', '') + '"]');
+            if (wrap) wrap.classList.replace('bloecks-dragdrop', 'fc-be-nodrag');
+        });
+    };
+
+    const init = () => {
+        pinChildren();
+        apply();
+        dialog();
+    };
+    if (window.jQuery) {
+        window.jQuery(document).on('rex:ready', init);
+    } else if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

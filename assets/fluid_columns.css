@@ -1,0 +1,18 @@
+/* fluid_columns – Raster der mitgelieferten Vorlagen (eigene Raster bringen ihr eigenes CSS mit) */
+.fc-grid {
+    display: grid;
+    gap: var(--fc-gap, 2rem);
+    grid-template-columns: minmax(0, 1fr);
+}
+.fc-col > :first-child { margin-top: 0; }
+.fc-col > :last-child { margin-bottom: 0; }
+@media (min-width: 48em) {
+    .fc-grid--1-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fc-grid--2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .fc-grid--1-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .fc-grid--1-1-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fc-grid--1-1-1-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64em) {
+    .fc-grid--1-1-1-1 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

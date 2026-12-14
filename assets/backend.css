@@ -1,0 +1,294 @@
+/* fluid_columns – Backend „Inhalte bearbeiten“ */
+/* Farben wie fluid in REDAXO 6: ein Orange für Spalten-Blöcke und Spalten (Text auf Orange ≥ 4.5:1) */
+:root {
+    --fc-accent: #c2570f;
+    --fc-accent-subtle: #fdf0e6;
+    --fc-accent-text: #9a4209;
+    --fc-on-accent: #fff;
+    --fc-c1: var(--fc-accent);
+    --fc-c2: var(--fc-accent);
+    --fc-c3: var(--fc-accent);
+    --fc-c4: var(--fc-accent);
+}
+body.rex-theme-dark {
+    --fc-accent: #f29a4b;
+    --fc-accent-subtle: #3b2a1d;
+    --fc-accent-text: #f5b07a;
+    --fc-on-accent: #1b232c;
+}
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) {
+        --fc-accent: #f29a4b;
+        --fc-accent-subtle: #3b2a1d;
+        --fc-accent-text: #f5b07a;
+        --fc-on-accent: #1b232c;
+    }
+}
+.rex-slice.fc-be-layout > section,
+.rex-slice.fc-be-layout > .panel { border-top: 3px solid var(--fc-c1); }
+
+/* Blöcke in Spalten: eingerückt, farbige Kante, Hinweis „Spalte 2 von 2“ */
+.rex-slice.fc-be-child { margin-left: 2.5rem; position: relative; }
+.rex-slice.fc-be-child::before {
+    content: attr(data-fc-label);
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 3px 6px;
+    margin: 0 0 4px;
+    border-radius: 3px;
+    color: var(--fc-on-accent);
+    background: var(--fc-col-color, var(--fc-c1));
+}
+.rex-slice.fc-be-child.rex-slice-select::before,
+.rex-slice.fc-be-child.rex-slice-select::after { content: none; }
+.rex-slice.fc-be-child::after {
+    content: '';
+    position: absolute;
+    left: -1.25rem;
+    top: 0;
+    bottom: 0;
+    border-left: 3px solid var(--fc-col-color, var(--fc-c1));
+}
+.fc-be-col-1 { --fc-col-color: var(--fc-c1); }
+.fc-be-col-2 { --fc-col-color: var(--fc-c2); }
+.fc-be-col-3 { --fc-col-color: var(--fc-c3); }
+.fc-be-col-4 { --fc-col-color: var(--fc-c4); }
+
+/* Vorschau des Layout-Blocks */
+.fc-be-preview-title { font-weight: 600; margin: 0 0 8px; }
+.fc-be-preview-cols { display: flex; gap: 10px; flex-wrap: wrap; }
+.fc-be-preview-col {
+    flex: 1 1 0;
+    min-width: 160px;
+    padding: 8px 10px;
+    border: 1px solid #d5dbe0;
+    border-top: 3px solid var(--fc-col-color, var(--fc-c1));
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .02);
+}
+.fc-be-preview-col ol { margin: 6px 0 8px; padding-left: 1.3em; }
+.fc-be-empty { color: #6c757d; font-style: italic; margin: 6px 0 8px; }
+
+/* Eingabe: Raster wählen */
+.fc-input-presets { display: flex; flex-wrap: wrap; gap: 10px; }
+.fc-input-preset {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 150px;
+    padding: 8px;
+    border: 1px solid #d5dbe0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: normal;
+}
+.fc-input-preset input { position: absolute; opacity: 0; }
+.fc-input-preset:has(input:checked) { border-color: var(--fc-c1); box-shadow: 0 0 0 2px var(--fc-c1); }
+.fc-input-preset:has(input:focus-visible) { outline: 2px solid var(--fc-accent-text); outline-offset: 2px; }
+.fc-input-bars { display: flex; gap: 4px; height: 28px; }
+.fc-input-bars span { flex: 1 1 0; background: #c9d6e2; border-radius: 2px; }
+.fc-input-preset:has(input:checked) .fc-input-bars span { background: var(--fc-c1); }
+
+body.rex-theme-dark .fc-be-preview-col,
+body.rex-theme-dark .fc-input-preset { border-color: #3a4a5a; }
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .fc-be-preview-col,
+    body.rex-has-theme:not(.rex-theme-light) .fc-input-preset { border-color: #3a4a5a; }
+}
+
+/* Ansicht „Spalten“: Blöcke nebeneinander (backend.js) */
+.fc-be-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.fc-be-preview-head .fc-be-preview-title { margin: 0; }
+.fc-be-is-grid .fc-be-preview-cols { display: none; }
+.fc-be-gridrow { list-style: none; margin: -10px 0 20px; }
+.fc-be-grid {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #d5dbe0;
+    border-top: 0;
+    background: rgba(59, 130, 196, .05);
+}
+.fc-be-gcol {
+    min-width: 0;
+    padding: 8px;
+    border-top: 3px solid var(--fc-col-color, var(--fc-c1));
+    background: rgba(255, 255, 255, .6);
+    border-radius: 3px;
+}
+.fc-be-gcol-label { font-weight: 600; margin-bottom: 6px; }
+.fc-be-gcol-list { margin: 0; padding: 0; }
+.fc-be-gcol-foot { margin-top: 8px; }
+.fc-be-gcol .rex-slice.fc-be-child { margin-left: 0; }
+.fc-be-gcol .rex-slice.fc-be-child::before,
+.fc-be-gcol .rex-slice.fc-be-child::after { content: none; }
+.fc-be-gcol .rex-slice-output .panel-heading,
+.fc-be-gcol .rex-slice-output .rex-section-header { flex-wrap: wrap; }
+.fc-be-gcol .rex-slice-output .panel-body,
+.fc-be-gcol .rex-slice-output .rex-section-body { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+.fc-be-placeholder { padding: 10px; border: 2px dashed var(--fc-c1); border-radius: 3px; font-style: italic; }
+@media (max-width: 991px) {
+    .fc-be-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Spaltenblock bearbeiten: Darstellung als Dialog über den Spalten (das Formular bleibt im DOM an seinem Platz) */
+.fc-be-has-modal body { overflow: hidden; }
+.fc-be-backdrop { position: fixed; inset: 0; z-index: 1040; background: rgba(20, 30, 40, .55); }
+.rex-slice.fc-be-modal {
+    position: fixed;
+    z-index: 1041;
+    top: 4vh;
+    left: max(3vw, calc(50vw - 550px));
+    right: max(3vw, calc(50vw - 550px));
+    max-height: 92vh;
+    overflow: auto;
+    margin: 0 !important;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+.rex-slice.fc-be-modal::before,
+.rex-slice.fc-be-modal::after { content: none !important; }
+.fc-be-dialog-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--fc-accent);
+    color: var(--fc-on-accent);
+}
+.fc-be-dialog-close { border: 0; background: transparent; color: var(--fc-on-accent); font-size: 18px; line-height: 1; cursor: pointer; }
+li.fc-be-placeholder { list-style: none; }
+body.rex-theme-dark .fc-be-grid { border-color: #3a4a5a; background: rgba(59, 130, 196, .08); }
+body.rex-theme-dark .fc-be-gcol { background: rgba(0, 0, 0, .15); }
+body.rex-theme-dark .rex-slice.fc-be-modal { background: #1f2a35; }
+
+/* Ansicht „Spalten“: Werkzeugleiste eines Blocks nur bei Hover oder Tastaturfokus (wie in fluid/REDAXO 6).
+   Mit opacity statt visibility, damit die Knöpfe per Tab erreichbar bleiben; auf Touch-Geräten immer sichtbar. */
+.fc-be-gcol,
+.fc-be-gcol-list,
+.fc-be-gcol li.rex-slice-output { position: relative; }
+.fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options {
+    position: absolute;
+    top: -26px;
+    right: 6px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px;
+    max-width: calc(100% - 12px);
+    padding: 3px;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease-out;
+}
+.fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options > .btn-group { margin: 0; }
+.fc-be-gcol li.rex-slice-output:hover header.panel-heading > .rex-panel-options,
+.fc-be-gcol li.rex-slice-output:focus-within header.panel-heading > .rex-panel-options {
+    opacity: 1;
+    pointer-events: auto;
+}
+.fc-be-gcol li.rex-slice-output:hover > section,
+.fc-be-gcol li.rex-slice-output:focus-within > section { box-shadow: 0 0 0 2px var(--fc-col-color, var(--fc-c1)); }
+@media (hover: none) {
+    .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options {
+        position: static;
+        opacity: 1;
+        pointer-events: auto;
+        box-shadow: none;
+        background: transparent;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options { transition: none; }
+}
+body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options { background: #2a3744; }
+
+/* Dialog: auch die Navigation links abdunkeln */
+.fc-be-has-modal #rex-js-nav-main { filter: brightness(.45); pointer-events: none; }
+
+/* Ansicht „Spalten“ aufgeräumt: keine „Block hinzufügen“-Leisten zwischen den Blöcken einer Spalte (dafür gibt es
+   „Block in Spalte N hinzufügen“ unten in jeder Spalte), Platz über jedem Block für die schwebende Werkzeugleiste,
+   Layout-Block und Spalten als eine Fläche */
+.fc-be-gcol li.rex-slice-select { display: none !important; }
+.fc-be-gcol-list > li.rex-slice-output { margin: 30px 0 0; }
+.fc-be-gcol-list > li.rex-slice-output:first-child { margin-top: 22px; }
+.fc-be-gcol li.rex-slice-output > section,
+.fc-be-gcol li.rex-slice-output .panel { margin-bottom: 0; }
+.fc-be-gcol li.rex-slice-output header.panel-heading { padding-top: 6px; padding-bottom: 6px; }
+.fc-be-gcol li.rex-slice-output .panel-title { font-size: 14px; white-space: normal; }
+.fc-be-gcol-label { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #4a5a6a; margin-bottom: 0; }
+.rex-slice.fc-be-layout.fc-be-is-grid { margin-bottom: 0; }
+.rex-slice.fc-be-layout.fc-be-is-grid .panel { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.rex-slice.fc-be-layout.fc-be-is-grid .panel-body { padding-top: 8px; padding-bottom: 8px; }
+.fc-be-is-grid .fc-be-preview-head { margin-bottom: 0; }
+.fc-be-gridrow { margin: 0 0 20px; }
+.fc-be-grid { border: 1px solid #d5dbe0; border-top: 0; border-radius: 0 0 4px 4px; }
+
+/* „⋯“-Menü in der Werkzeugleiste eines Spaltenblocks */
+.fc-be-more .dropdown-menu { min-width: 220px; padding: 4px 0; }
+.fc-be-more .dropdown-menu > li > .btn {
+    display: block;
+    width: 100%;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.fc-be-more .dropdown-menu > li > .btn:hover,
+.fc-be-more .dropdown-menu > li > .btn:focus { background: rgba(59, 130, 196, .12); }
+.fc-be-more .dropdown-menu > li > .btn-delete { color: #c9302c; }
+.fc-be-more .dropdown-menu > li > .btn .rex-icon { width: 1.3em; text-align: center; }
+.fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options:has(.open) { opacity: 1; pointer-events: auto; }
+
+/* bloecks: Blöcke einer Gruppe nicht einzeln ziehen (sie laufen mit ihrem Layout mit) */
+li.fc-be-child .bloecks-drag-handle { display: none; }
+li.fc-be-nodrag { list-style: none; }
+
+/* Einfärbung wie fluid: Kopf des Spalten-Blocks getönt, Spalten als gestrichelte, getönte Flächen */
+.rex-slice.fc-be-layout > section,
+.rex-slice.fc-be-layout > .panel { border-top-color: var(--fc-accent); }
+li.rex-slice.fc-be-layout > section > .panel > header.panel-heading,
+li.rex-slice.fc-be-layout > .panel > header.panel-heading { background: var(--fc-accent-subtle); }
+li.rex-slice.fc-be-layout > section > .panel > header.panel-heading .panel-title,
+li.rex-slice.fc-be-layout > .panel > header.panel-heading .panel-title { color: var(--fc-accent-text); font-weight: 600; }
+.fc-be-grid { background: transparent; }
+body.rex-theme-dark .fc-be-grid { background: transparent; }
+.fc-be-gcol,
+body.rex-theme-dark .fc-be-gcol {
+    padding: 10px;
+    border: 2px dashed color-mix(in srgb, var(--fc-accent) 60%, transparent);
+    border-radius: 8px;
+    background: var(--fc-accent-subtle);
+}
+.fc-be-gcol-label { color: var(--fc-accent-text); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.fc-be-gcol li.rex-slice-output > section,
+.fc-be-gcol li.rex-slice-output > .panel { box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.fc-be-gcol li.rex-slice-output:hover > section,
+.fc-be-gcol li.rex-slice-output:focus-within > section,
+.fc-be-gcol li.rex-slice-output:hover > .panel,
+.fc-be-gcol li.rex-slice-output:focus-within > .panel { box-shadow: 0 0 0 2px var(--fc-accent); }
+.fc-be-more .dropdown-menu > li > .btn:hover,
+.fc-be-more .dropdown-menu > li > .btn:focus { background: color-mix(in srgb, var(--fc-accent) 12%, transparent); }
+.fc-be-preview-col { border-top-color: var(--fc-accent); background: var(--fc-accent-subtle); }
+
+body.rex-theme-dark .fc-input-bars span { background: #3a4a5a; }
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .fc-input-bars span { background: #3a4a5a; }
+    body.rex-has-theme:not(.rex-theme-light) .fc-input-preset:has(input:checked) .fc-input-bars span { background: var(--fc-accent); }
+}
+body.rex-theme-dark .fc-input-preset:has(input:checked) .fc-input-bars span { background: var(--fc-accent); }

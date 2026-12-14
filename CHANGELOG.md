@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.0.0-beta1
+
+- Erste Fassung: Block „Spalten“ mit echten Slices als Spalteninhalt (Datenmodell wie in fluid)
+- Raster mit freiem HTML (`{{col1}}` … `{{col4}}`), fünf mitgelieferte Raster mit eigenem CSS
+- Backend: Markierung der Spaltenblöcke, „Block in Spalte N hinzufügen“, Spalte wechseln, aus den Spalten lösen,
+  Verschieben ganzer Layouts
+- Umstieg von Gridblock per Konsole mit Probelauf, Vergleich der Ausgabe und Rücknahme
+- Backend: Spaltenansicht wie in REDAXO 6 (umschaltbar auf „Untereinander“), Werkzeugleisten beim Überfahren,
+  seltene Aktionen im ⋯-Menü, Bearbeiten und Hinzufügen in Spalten als Dialog
+- bloecks (ab 5.4.0): Spalten-Blöcke werden mit ihren Blöcken kopiert, ausgeschnitten, eingefügt und gezogen;
+  mit älterem bloecks sind diese Aktionen für Spalten-Blöcke gesperrt
+- Spalten-Modul darf im Projekt erweitert werden (eigene Felder ab REX_VALUE[2], z. B. Section/Container);
+  Updates lassen ein vorhandenes Modul unangetastet
+- Einfärbung wie fluid (Orange), passend zum hellen und dunklen Backend

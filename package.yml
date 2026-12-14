@@ -1,0 +1,29 @@
+package: fluid_columns
+version: '1.0.0-beta1'
+author: KLXM
+supportpage: https://github.com/KLXM/fluid_columns
+name: 'fluid_columns (Spalten mit echten Modulen)'
+
+requires:
+    redaxo: ^5.18
+    php: ^8.2
+    packages:
+        structure/content: ^2.13
+
+page:
+    title: Spalten
+    perm: admin
+    icon: rex-icon fa-columns
+    subpages:
+        presets:
+            title: Raster
+            icon: rex-icon fa-th-large
+        settings:
+            title: Einstellungen
+            icon: rex-icon fa-wrench
+        help:
+            title: Hilfe
+            icon: rex-icon fa-book
+
+console_commands:
+    fluid_columns:migrate-gridblock: KLXM\FluidColumns\Command\MigrateGridblock
