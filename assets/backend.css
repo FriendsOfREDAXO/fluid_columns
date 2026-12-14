@@ -266,7 +266,7 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: inherit;
+    color: var(--fc-menu-text, #333); /* nicht erben: offline-Blöcke haben eine helle Schrift im Kopf */
     text-align: left;
     font-size: 13px;
     white-space: normal;
@@ -279,6 +279,12 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
 .fc-be-more .dropdown-menu > li > .btn-delete { color: #c9302c; }
 .fc-be-more .dropdown-menu > li > .btn .rex-icon { width: 1.3em; text-align: center; }
 .fc-be-more .dropdown-menu > li.divider { margin: 4px 0; }
+/* offener Menü-Kopf über die Maske eines offline-Blocks (Core: z-index 100 im Inhalt) */
+.panel-heading:has(.fc-be-more.open) { position: relative; z-index: 101; }
+body.rex-theme-dark .fc-be-more { --fc-menu-text: rgba(255, 255, 255, .85); }
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .fc-be-more { --fc-menu-text: rgba(255, 255, 255, .85); }
+}
 .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options:has(.open) { opacity: 1; pointer-events: auto; }
 /* Block mit offenem Menü nach vorn, damit das Menü nicht unter Nachbarn oder Greifern liegt */
 .fc-be-gcol li.rex-slice-output:has(.fc-be-more.open) { position: relative; z-index: 1035; }
