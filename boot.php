@@ -4,6 +4,7 @@ use FriendsOfRedaxo\FluidColumns\Backend;
 use FriendsOfRedaxo\FluidColumns\Bloecks;
 use FriendsOfRedaxo\FluidColumns\Layout;
 use FriendsOfRedaxo\FluidColumns\ModuleInput;
+use FriendsOfRedaxo\FluidColumns\SliceRenderer;
 
 /** @var rex_addon $this */
 
@@ -11,6 +12,8 @@ use FriendsOfRedaxo\FluidColumns\ModuleInput;
 rex_extension::register('SLICE_SHOW', Layout::sliceShow(...));
 
 if (rex::isFrontend()) {
+    // Vorschau aus der Historie: Spaltenblöcke einzeln laden (siehe SliceRenderer::limitQuery)
+    rex_extension::register('ART_SLICES_QUERY', SliceRenderer::limitQuery(...), rex_extension::LATE);
     if ($this->getConfig('frontend_css', true)) {
         rex_extension::register('OUTPUT_FILTER', static function (rex_extension_point $ep) {
             if (!Layout::$rendered) {

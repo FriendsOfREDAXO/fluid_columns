@@ -52,17 +52,26 @@ final class Columns
      */
     public static function map(int $articleId, int $clang, int $revision = 0): array
     {
-        $key = $articleId . '.' . $clang . '.' . $revision;
+        // Vorschau eines Stands aus der Historie: Slices (mit deren IDs) aus der History-Tabelle, wie das History-Plugin
+        $history = 0 === $revision ? self::historyDate() : '';
+        $key = $articleId . '.' . $clang . '.' . $revision . ('' !== $history ? '.' . $history : '');
         if (isset(self::$maps[$key])) {
             return self::$maps[$key];
         }
 
         $sql = rex_sql::factory();
-        $rows = $sql->getArray(
-            'SELECT id, ctype_id, priority, status, module_id, `' . self::COLUMN . '` AS col, `' . self::WIDTHS . '` AS widths, value1 FROM ' . rex::getTable('article_slice')
-            . ' WHERE article_id = ? AND clang_id = ? AND revision = ? ORDER BY ctype_id, priority',
-            [$articleId, $clang, $revision],
-        );
+        $select = 'SELECT id, ctype_id, priority, status, module_id, `' . self::COLUMN . '` AS col, `' . self::WIDTHS . '` AS widths, value1 FROM ';
+        if ('' !== $history) {
+            $rows = $sql->getArray(
+                $select . \rex_article_slice_history::getTable() . ' WHERE article_id = ? AND clang_id = ? AND revision = 0 AND history_date = ? ORDER BY ctype_id, priority',
+                [$articleId, $clang, $history],
+            );
+        } else {
+            $rows = $sql->getArray(
+                $select . rex::getTable('article_slice') . ' WHERE article_id = ? AND clang_id = ? AND revision = ? ORDER BY ctype_id, priority',
+                [$articleId, $clang, $revision],
+            );
+        }
 
         $map = [];
         $parent = 0;
@@ -98,6 +107,16 @@ final class Columns
         }
 
         return self::$maps[$key] = $map;
+    }
+
+    /** Datum des Stands, der gerade als Vorschau aus der Historie gezeigt wird (Website), sonst '' */
+    public static function historyDate(): string
+    {
+        if (!rex::isFrontend() || !\rex_plugin::get('structure', 'history')->isAvailable()) {
+            return '';
+        }
+
+        return rex_request('rex_history_date', 'string', '');
     }
 
     public static function forget(int $articleId, int $clang): void
@@ -151,26 +170,37 @@ final class Columns
      */
     public static function heal(int $articleId, int $clang, int $revision = 0): int
     {
+        // Der Reihe nach, mit den schon korrigierten Spalten: Ein Block ohne Spalte direkt im Anschluss an eine Gruppe,
+        // gefolgt von einem Block mit Spalte, kommt in die Gruppe – die Blöcke dahinter bleiben dann in ihr
+        // (früher wurden beide Regeln auf dem alten Stand geprüft: der eine kam hinein, der andere flog hinaus).
         $changes = [];
         foreach (self::map($articleId, $clang, $revision) as $list) {
+            $inGroup = false;
             $n = count($list);
             for ($i = 0; $i < $n; ++$i) {
                 $e = $list[$i];
-                if ($e['col'] > 0 && 0 === $e['parent']) {
-                    $changes[$e['id']] = 0;
+                if ($e['layout']) {
+                    $inGroup = true;
                     continue;
                 }
-                if (0 === $e['col'] && !$e['layout'] && $i > 0 && $i + 1 < $n) {
-                    $prev = $list[$i - 1];
-                    $next = $list[$i + 1];
-                    $prevInGroup = $prev['layout'] || $prev['parent'] > 0;
-                    if ($prevInGroup && $next['col'] > 0 && !$next['layout']) {
-                        $changes[$e['id']] = $next['col'];
+                if ($e['col'] > 0) {
+                    if (!$inGroup) {
+                        $changes[$e['id']] = 0;
                     }
+                    continue;
                 }
+                $next = $list[$i + 1] ?? null;
+                if ($inGroup && $next && !$next['layout'] && $next['col'] > 0) {
+                    $changes[$e['id']] = $next['col'];
+                    continue;
+                }
+                $inGroup = false;
             }
         }
 
+        if ($changes) {
+            self::snapshot($articleId, $clang, $revision, 'heal');
+        }
         foreach ($changes as $sliceId => $col) {
             self::writeColumn($sliceId, $col);
         }
@@ -180,6 +210,18 @@ final class Columns
         }
 
         return count($changes);
+    }
+
+    /**
+     * Schnappschuss für die Historie (structure/history), bevor Spalten oder Reihenfolge direkt geändert werden –
+     * wie der Core es bei Verschieben, Bearbeiten und Löschen macht. Nur für die Live-Version (wie im Core).
+     */
+    public static function snapshot(int $articleId, int $clang, int $revision, string $type): void
+    {
+        if (0 !== $revision || !\rex_plugin::get('structure', 'history')->isAvailable() || !rex::getUser()) {
+            return;
+        }
+        \rex_article_slice_history::makeSnapshot($articleId, $clang, 'fluid_columns_' . $type);
     }
 
     public static function writeColumn(int $sliceId, int $col): void

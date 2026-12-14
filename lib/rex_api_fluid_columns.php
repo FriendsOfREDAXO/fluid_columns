@@ -62,8 +62,16 @@ class rex_api_fluid_columns extends rex_api_function
             throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
         }
 
+        // Arbeitsversion aktiv: Live-Version nur mit Recht darauf (wie im Core)
+        if (0 === $revision && rex_plugin::get('structure', 'version')->isAvailable() && !$user->hasPerm('version[live_version]')) {
+            throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
+        }
+
         Columns::forget($articleId, $clang);
         $action = rex_request('fc_action', 'string');
+        if (in_array($action, ['widths', 'col', 'move'], true)) {
+            Columns::snapshot($articleId, $clang, $revision, $action);
+        }
         if ('widths' === $action) {
             $message = $this->saveWidths($user, $articleId, $clang, $revision, $sliceId, rex_request('fc_widths', 'string', ''));
             rex_article_cache::delete($articleId, $clang);
@@ -87,10 +95,6 @@ class rex_api_fluid_columns extends rex_api_function
 
     private function saveWidths(rex_user $user, int $articleId, int $clang, int $revision, int $sliceId, string $widths): string
     {
-        // Live-Version nur mit Recht darauf (wie im Core, wenn die Arbeitsversion aktiv ist)
-        if (0 === $revision && rex_plugin::get('structure', 'version')->isAvailable() && !$user->hasPerm('version[live_version]')) {
-            throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
-        }
         $entry = Columns::entry($articleId, $clang, $revision, $sliceId);
         if (!$entry || !$entry['layout']) {
             throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_found'));

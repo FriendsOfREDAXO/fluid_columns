@@ -5,7 +5,7 @@
  *   „Untereinander“ zeigt sie wie gewohnt in der Liste. Die Wahl gilt für alle Layouts und bleibt gespeichert.
  * - Bearbeiten oder Neuanlegen eines Spaltenblocks: Das Formular öffnet sich in einem Dialog über den Spalten,
  *   die Spalten bleiben nebeneinander. Esc und ✕ wirken wie „Abbrechen“.
- * - „Block in Spalte N hinzufügen …“ öffnet die Eingabe des gewählten Moduls.
+ * - „Block in Spalte N hinzufügen“: Modulauswahl wie im Core (Fragment module_select.php, bzw. module_organizer).
  * - Raster mit verstellbaren Breiten: Greifer zwischen den Spalten. Rastet in Einheiten ein (meist Zwölftel), die
  *   Nachbarspalte gleicht aus. Pfeiltasten je eine Einheit, Pos1/Ende bis zum Anschlag, Doppelklick oder Entf =
  *   Breiten des Rasters. Gespeichert wird sofort (Tastatur: kurz nach der letzten Änderung).
@@ -15,16 +15,12 @@
     const KEY = 'fluid_columns_view';
     const view = () => localStorage.getItem(KEY) || 'grid';
 
-    document.addEventListener('change', (event) => {
-        const select = event.target;
-        if (select.matches?.('select[data-fc-add]') && select.value) {
-            window.location.href = select.value;
-        }
-    });
+
 
     // Werkzeugleiste eines Spaltenblocks: Bearbeiten, Status, ↑ ↓ bleiben sichtbar, der Rest kommt in „⋯“.
     // Die Original-Knöpfe wandern ins Menü (Bestätigung beim Löschen, bloecks-Kopieren usw. funktionieren weiter).
     const MORE = '.fc-be-btn, .bloecks-copy, .bloecks-cut, .bloecks-paste, .btn-delete';
+    const SHORT = [['bloecks-copy', 'Kopieren'], ['bloecks-cut', 'Ausschneiden'], ['bloecks-paste', 'Einfügen']];
     const compact = (li) => {
         const options = li.querySelector('header .rex-panel-options');
         if (!options || options.querySelector('.fc-be-more')) return;
@@ -46,11 +42,20 @@
             const label = btn.querySelector('.sr-only')?.textContent.trim();
             const text = btn.textContent.trim();
             if (!text || text === label) {
-                // nur Symbol: sichtbaren Text ergänzen (Titel des Knopfs)
+                // nur Symbol: sichtbaren Text ergänzen. bloecks-Knöpfe bekommen einen kurzen Namen,
+                // ein langer Titel (Herkunft beim Einfügen) steht klein darunter
+                const title = btn.getAttribute('title') || '';
+                const short = SHORT.find(([cls]) => btn.classList.contains(cls))?.[1];
                 const span = document.createElement('span');
-                span.textContent = ' ' + (btn.getAttribute('title') || label || '');
+                span.textContent = ' ' + (short || title || label || '');
                 btn.querySelector('.sr-only')?.remove();
                 btn.append(span);
+                if (short && title.length > 30) {
+                    const hint = document.createElement('small');
+                    hint.className = 'fc-be-more-hint';
+                    hint.textContent = title;
+                    btn.append(hint);
+                }
             }
             if (btn.classList.contains('btn-delete')) {
                 const divider = document.createElement('li');
@@ -91,7 +96,7 @@
             ul.className = 'rex-slices fc-be-gcol-list';
             const foot = document.createElement('div');
             foot.className = 'fc-be-gcol-foot';
-            const add = preview?.querySelector(`[data-fc-col="${i + 1}"] select[data-fc-add]`);
+            const add = preview?.querySelector(`[data-fc-col="${i + 1}"] [data-fc-add]`);
             if (add) foot.append(add);
             col.append(label, ul, foot);
             grid.append(col);
@@ -274,7 +279,7 @@
         if (!row) return;
         const preview = layoutLi.querySelector(`[data-fc-preview="${id}"]`);
         row.querySelectorAll('.fc-be-gcol').forEach((col, i) => {
-            const add = col.querySelector('select[data-fc-add]');
+            const add = col.querySelector('[data-fc-add]');
             const target = preview?.querySelector(`[data-fc-col="${i + 1}"]`);
             if (add && target) target.append(add);
         });

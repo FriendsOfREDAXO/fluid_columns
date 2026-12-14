@@ -236,7 +236,10 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
 .fc-be-grid { border: 1px solid #d5dbe0; border-top: 0; border-radius: 0 0 4px 4px; }
 
 /* „⋯“-Menü in der Werkzeugleiste eines Spaltenblocks */
-.fc-be-more .dropdown-menu { min-width: 220px; padding: 4px 0; }
+.fc-be-more .dropdown-menu {
+    min-width: 220px; max-width: min(320px, calc(100vw - 32px)); padding: 4px 0;
+    z-index: 1035; /* über der Navigation (1029) und den Greifern */
+}
 .fc-be-more .dropdown-menu > li > .btn {
     display: block;
     width: 100%;
@@ -247,13 +250,18 @@ body.rex-theme-dark .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-
     color: inherit;
     text-align: left;
     font-size: 13px;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
+/* lange Zusatzangabe (z. B. Herkunft beim bloecks-Einfügen) klein unter dem Namen */
+.fc-be-more-hint { display: block; margin: 2px 0 0 1.3em; font-size: 11px; line-height: 1.35; opacity: .75; }
 .fc-be-more .dropdown-menu > li > .btn:hover,
 .fc-be-more .dropdown-menu > li > .btn:focus { background: rgba(59, 130, 196, .12); }
 .fc-be-more .dropdown-menu > li > .btn-delete { color: #c9302c; }
 .fc-be-more .dropdown-menu > li > .btn .rex-icon { width: 1.3em; text-align: center; }
 .fc-be-gcol li.rex-slice-output header.panel-heading > .rex-panel-options:has(.open) { opacity: 1; pointer-events: auto; }
+/* Block mit offenem Menü nach vorn, damit das Menü nicht unter Nachbarn oder Greifern liegt */
+.fc-be-gcol li.rex-slice-output:has(.fc-be-more.open) { position: relative; z-index: 1035; }
 
 /* bloecks: Blöcke einer Gruppe nicht einzeln ziehen (sie laufen mit ihrem Layout mit) */
 li.fc-be-child .bloecks-drag-handle { display: none; }

@@ -70,6 +70,7 @@ final class Bloecks
     public static function pastePriority(rex_extension_point $ep): int
     {
         $priority = (int) $ep->getSubject();
+        Columns::snapshot((int) $ep->getParam('article_id'), (int) $ep->getParam('clang_id'), (int) $ep->getParam('revision'), 'bloecks_paste');
         if (!self::containsLayout((array) $ep->getParam('slices'))) {
             return $priority;
         }
@@ -125,6 +126,7 @@ final class Bloecks
         $order = array_map('intval', (array) $ep->getSubject());
         $articleId = (int) $ep->getParam('article_id');
         $clang = (int) $ep->getParam('clang_id');
+        Columns::snapshot($articleId, $clang, Backend::revisionOf($order[0] ?? 0), 'bloecks_order');
 
         $entries = [];
         $children = [];

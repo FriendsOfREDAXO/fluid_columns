@@ -71,6 +71,14 @@ Linkmap, Auswahllisten). Esc oder ✕ wirken wie „Abbrechen“.
   <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/dialog.png" alt="Block in Spalte 1 als Dialog bearbeiten" width="720">
 </picture>
 
+**Historie und Arbeitsversion:** Jede Änderung an Spalten und Reihenfolge legt vorher einen Schnappschuss in der
+Historie an (structure/history) und lässt sich dort zurücknehmen. Die Vorschau eines alten Stands zeigt die Spalten
+so, wie sie damals waren. Mit Arbeitsversion (structure/version, auch zusammen mit workversion) wirkt alles auf die
+gerade bearbeitete Version; Spalten und Breiten gehen beim Übernehmen in die Live-Version mit.
+
+**Modulauswahl:** „Block in Spalte N hinzufügen“ ist dieselbe Auswahl wie „Block hinzufügen“ (Core-Fragment
+`module_select.php`). Ist module_organizer installiert, öffnet sich dessen Dialog.
+
 Die Gruppen halten sich selbst stimmig, auch nach Einfügen mit bloecks: Ein Block ohne Spalte mitten in einer Gruppe
 kommt in die Spalte des nächsten Blocks; ein Block mit Spalte ohne Spalten-Block davor steht wieder normal auf der Seite.
 
