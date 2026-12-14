@@ -3,6 +3,7 @@
 ## 1.0.0-beta4
 
 - Spaltenzuordnung im Block-Menü als ein Dropdown „Spalte ▾“ statt einzelner Knöpfe „→ Spalte 1/2/3“ und „Aus den Spalten lösen“ – spart Platz in der Werkzeugleiste. In der Spalten-Ansicht stehen die Einträge wie bisher im „⋯“-Menü
+- Menüs („Spalte ▾“, „⋯“) bei offline-Blöcken lesbar: eigene Schriftfarbe statt der hellen Kopfzeilen-Schrift, das offene Menü liegt über der Offline-Maske
 
 ## 1.0.0-beta3
 
