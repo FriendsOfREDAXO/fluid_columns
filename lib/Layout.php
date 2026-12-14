@@ -46,7 +46,9 @@ final class Layout
             self::$rendered = true;
         }
 
-        return Presets::render($preset, $columns);
+        $entry = Columns::entry($articleId, $clang, $revision, $sliceId);
+
+        return Presets::render($preset, $columns, (string) ($entry['widths'] ?? ''));
     }
 
     /** Raster zum Schlüssel; unbekannt → erstes Raster bzw. eine Spalte */

@@ -16,3 +16,24 @@
 @media (min-width: 64em) {
     .fc-grid--1-1-1-1 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Verstellbare Breiten: 12 Einheiten, die Spalten tragen fc-span-1 … fc-span-12 (aus {{w1}} … im Raster) */
+@media (min-width: 48em) {
+    .fc-grid--12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .fc-span-1 { grid-column: span 1; }
+    .fc-span-2 { grid-column: span 2; }
+    .fc-span-3 { grid-column: span 3; }
+    .fc-span-4 { grid-column: span 4; }
+    .fc-span-5 { grid-column: span 5; }
+    .fc-span-6 { grid-column: span 6; }
+    .fc-span-7 { grid-column: span 7; }
+    .fc-span-8 { grid-column: span 8; }
+    .fc-span-9 { grid-column: span 9; }
+    .fc-span-10 { grid-column: span 10; }
+    .fc-span-11 { grid-column: span 11; }
+    .fc-span-12 { grid-column: span 12; }
+}
+/* vier Spalten: auf mittleren Bildschirmen zwei je Zeile */
+@media (min-width: 48em) and (max-width: 63.99em) {
+    .fc-grid--12.fc-grid--cols-4 > .fc-col { grid-column: span 6; }
+}

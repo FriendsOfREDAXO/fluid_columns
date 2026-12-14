@@ -8,6 +8,8 @@ use KLXM\FluidColumns\Presets;
 // Spalte eines Blocks – direkt am Slice, damit Kopieren, Sprachen und Versionen sie mitnehmen
 rex_sql_table::get(rex::getTable('article_slice'))
     ->ensureColumn(new rex_sql_column(Columns::COLUMN, 'tinyint(3) unsigned', false, '0'))
+    // eigene Spaltenbreiten eines Layouts (Greifer im Backend), leer = Breiten des Rasters
+    ->ensureColumn(new rex_sql_column(Columns::WIDTHS, 'varchar(64)', false, ''))
     ->ensure();
 
 // Modul „Spalten“ (Schlüssel fluid_columns_layout): beim ersten Mal anlegen. Ein vorhandenes Modul bleibt, wie es ist –

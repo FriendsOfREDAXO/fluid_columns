@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0-beta2
+
+- Spaltenbreiten je Spalten-Block mit Greifern in der Spaltenansicht ändern: rastet in Einheiten ein (meist Zwölftel),
+  Nachbarspalte gleicht aus, Tastatur (Pfeile, Pos1/Ende, Entf), Doppelklick setzt zurück; alternativ als Zahlen im
+  Formular des Spalten-Blocks
+- Raster mit verstellbaren Breiten: Platzhalter `{{w1}}` (Einheiten) und `{{w1:frac}}` (Bruch, z. B. für UIkit) im HTML,
+  Feld „Einheiten“ (12 für Tailwind/Bootstrap/eigenes CSS, 6 für UIkit). Raster ohne Platzhalter bleiben fest.
+- Mitgelieferte Raster für neue Installationen mit 12er-Grid (`fc-span-N`); vorhandene Raster bleiben bei einem Update
+  unverändert
+- Neue Spalte `fluid_widths` am Slice (update.php legt sie an)
+- Sicherheit: Alle Aktionen der API (Spalte wechseln, verschieben, Breiten) prüfen jetzt das CSRF-Token
+
 ## 1.0.0-beta1
 
 - Erste Fassung: Block „Spalten“ mit echten Slices als Spalteninhalt (Datenmodell wie in fluid)

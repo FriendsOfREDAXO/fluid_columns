@@ -20,6 +20,8 @@ final class Columns
 {
     public const MODULE_KEY = 'fluid_columns_layout';
     public const COLUMN = 'fluid_col';
+    /** Eigene Spaltenbreiten eines Layouts in Einheiten des Rasters (z. B. „8,4“), leer = Breiten des Rasters */
+    public const WIDTHS = 'fluid_widths';
     public const MAX_COLUMNS = 4;
 
     /** @var array<string, array<int, list<array<string, mixed>>>> */
@@ -46,7 +48,7 @@ final class Columns
     /**
      * Slices eines Artikels je ctype, sortiert, mit Eltern-Layout (`parent`) und Spalte.
      *
-     * @return array<int, list<array{id: int, ctype: int, priority: int, status: int, module_id: int, col: int, layout: bool, preset: string, parent: int}>>
+     * @return array<int, list<array{id: int, ctype: int, priority: int, status: int, module_id: int, col: int, layout: bool, preset: string, widths: string, parent: int}>>
      */
     public static function map(int $articleId, int $clang, int $revision = 0): array
     {
@@ -57,7 +59,7 @@ final class Columns
 
         $sql = rex_sql::factory();
         $rows = $sql->getArray(
-            'SELECT id, ctype_id, priority, status, module_id, `' . self::COLUMN . '` AS col, value1 FROM ' . rex::getTable('article_slice')
+            'SELECT id, ctype_id, priority, status, module_id, `' . self::COLUMN . '` AS col, `' . self::WIDTHS . '` AS widths, value1 FROM ' . rex::getTable('article_slice')
             . ' WHERE article_id = ? AND clang_id = ? AND revision = ? ORDER BY ctype_id, priority',
             [$articleId, $clang, $revision],
         );
@@ -82,6 +84,7 @@ final class Columns
                 'col' => $col,
                 'layout' => $isLayout,
                 'preset' => $isLayout ? (string) $row['value1'] : '',
+                'widths' => $isLayout ? (string) $row['widths'] : '',
                 'parent' => 0,
             ];
             if ($isLayout) {
@@ -185,6 +188,15 @@ final class Columns
         $sql->setTable(rex::getTable('article_slice'));
         $sql->setWhere(['id' => $sliceId]);
         $sql->setValue(self::COLUMN, max(0, min(self::MAX_COLUMNS, $col)));
+        $sql->update();
+    }
+
+    public static function writeWidths(int $sliceId, string $widths): void
+    {
+        $sql = rex_sql::factory();
+        $sql->setTable(rex::getTable('article_slice'));
+        $sql->setWhere(['id' => $sliceId]);
+        $sql->setValue(self::WIDTHS, $widths);
         $sql->update();
     }
 

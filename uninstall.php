@@ -20,4 +20,4 @@ if ($moduleId) {
     rex_sql::factory()->setQuery('DELETE FROM ' . rex::getTable('module') . ' WHERE id = ?', [$moduleId]);
     rex_module_cache::deleteKeyMapping();
 }
-rex_sql_table::get(rex::getTable('article_slice'))->removeColumn(Columns::COLUMN)->ensure();
+rex_sql_table::get(rex::getTable('article_slice'))->removeColumn(Columns::COLUMN)->removeColumn(Columns::WIDTHS)->ensure();

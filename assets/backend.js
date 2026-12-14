@@ -6,6 +6,9 @@
  * - Bearbeiten oder Neuanlegen eines Spaltenblocks: Das Formular öffnet sich in einem Dialog über den Spalten,
  *   die Spalten bleiben nebeneinander. Esc und ✕ wirken wie „Abbrechen“.
  * - „Block in Spalte N hinzufügen …“ öffnet die Eingabe des gewählten Moduls.
+ * - Raster mit verstellbaren Breiten: Greifer zwischen den Spalten. Rastet in Einheiten ein (meist Zwölftel), die
+ *   Nachbarspalte gleicht aus. Pfeiltasten je eine Einheit, Pos1/Ende bis zum Anschlag, Doppelklick oder Entf =
+ *   Breiten des Rasters. Gespeichert wird sofort (Tastatur: kurz nach der letzten Änderung).
  * Ohne Script: Blöcke untereinander, wie im Core.
  */
 (() => {
@@ -119,6 +122,150 @@
         row.append(grid);
         layoutLi.after(row);
         layoutLi.classList.add('fc-be-is-grid');
+        grips(layoutLi, row, grid);
+    };
+
+    // ------------------------------------------------------------------ Greifer für die Spaltenbreiten
+    const grips = (layoutLi, row, grid) => {
+        const steps = +layoutLi.dataset.fcSteps;
+        const api = layoutLi.dataset.fcApi;
+        const cols = [...grid.querySelectorAll(':scope > .fc-be-gcol')];
+        if (!steps || !api || cols.length < 2) return;
+        const base = layoutLi.dataset.fcDefault.split(',').map(Number);
+        let units = layoutLi.dataset.fcWidths.split(',').map(Number);
+        let saved = [...units];
+        const MIN = 1;
+
+        grid.classList.add('fc-be-grid--resizable');
+        const status = document.createElement('p');
+        status.className = 'fc-be-gridstatus';
+        status.setAttribute('role', 'status');
+        row.append(status);
+        const sizes = cols.map((col) => {
+            const span = document.createElement('span');
+            span.className = 'fc-be-gcol-size';
+            col.querySelector('.fc-be-gcol-label')?.append(span);
+            return span;
+        });
+
+        const handles = cols.slice(0, -1).map((col, i) => {
+            const h = document.createElement('div');
+            h.className = 'fc-be-grip';
+            h.tabIndex = 0;
+            h.setAttribute('role', 'separator');
+            h.setAttribute('aria-orientation', 'vertical');
+            h.setAttribute('aria-label', `Breite von Spalte ${i + 1} und ${i + 2}`);
+            h.title = 'Ziehen oder Pfeiltasten: Breite ändern · Doppelklick oder Entf: Breiten des Rasters';
+            grid.append(h);
+            return h;
+        });
+
+        const place = () => {
+            const g = grid.getBoundingClientRect();
+            handles.forEach((h, i) => {
+                const a = cols[i].getBoundingClientRect();
+                const b = cols[i + 1].getBoundingClientRect();
+                h.style.left = `${(a.right + b.left) / 2 - g.left}px`;
+            });
+        };
+        const show = (w) => {
+            grid.style.gridTemplateColumns = w.map((n) => `minmax(0, ${n}fr)`).join(' ');
+            sizes.forEach((s, i) => { s.textContent = `${w[i]}/${steps}`; });
+            handles.forEach((h, i) => {
+                const pair = w[i] + w[i + 1];
+                h.setAttribute('aria-valuemin', MIN);
+                h.setAttribute('aria-valuemax', pair - MIN);
+                h.setAttribute('aria-valuenow', w[i]);
+                h.setAttribute('aria-valuetext', `Spalte ${i + 1}: ${w[i]}/${steps}, Spalte ${i + 2}: ${w[i + 1]}/${steps}`);
+            });
+            grid.classList.toggle('fc-be-grid--custom', w.join() !== base.join());
+            place();
+        };
+        const say = (msg, error) => {
+            status.textContent = msg;
+            status.classList.toggle('fc-be-gridstatus--error', !!error);
+        };
+
+        let timer = 0;
+        const save = async (w) => {
+            const body = new URLSearchParams({ fc_widths: w.join() === base.join() ? '' : w.join(',') });
+            try {
+                const r = await fetch(api, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const data = await r.json().catch(() => null);
+                if (!r.ok || !data?.ok) throw new Error(data?.message || 'Nicht gespeichert – bitte die Seite neu laden.');
+                saved = data.widths || w;
+                layoutLi.dataset.fcWidths = saved.join(',');
+                // Vorschau im Layout-Block (Ansicht „Untereinander“) mitziehen
+                layoutLi.querySelectorAll('.fc-be-preview-col').forEach((c, i) => { c.style.flexGrow = saved[i] || 1; });
+                say(data.message);
+            } catch (e) {
+                units = [...saved];
+                show(units);
+                say(e.message, true);
+            }
+        };
+        const set = (w, delay) => {
+            units = w;
+            show(units);
+            clearTimeout(timer);
+            timer = setTimeout(() => { if (units.join() !== saved.join()) save([...units]); }, delay);
+        };
+
+        handles.forEach((h, i) => {
+            let drag = null;
+            h.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                h.setPointerCapture(e.pointerId);
+                h.focus({ preventScroll: true });
+                const a = cols[i].getBoundingClientRect();
+                const b = cols[i + 1].getBoundingClientRect();
+                const pair = units[i] + units[i + 1];
+                drag = { left: a.left, unit: (a.width + b.width) / pair, pair, w: [...units] };
+                grid.classList.add('fc-be-grid--dragging');
+            });
+            h.addEventListener('pointermove', (e) => {
+                if (!drag) return;
+                const n = Math.max(MIN, Math.min(drag.pair - MIN, Math.round((e.clientX - drag.left) / drag.unit)));
+                if (n === drag.w[i]) return;
+                drag.w = [...units];
+                drag.w[i] = n;
+                drag.w[i + 1] = drag.pair - n;
+                show(drag.w);
+            });
+            const end = (commit) => {
+                if (!drag) return;
+                const w = drag.w;
+                drag = null;
+                grid.classList.remove('fc-be-grid--dragging');
+                if (commit && w.join() !== units.join()) set(w, 0); else show(units);
+            };
+            h.addEventListener('pointerup', () => end(true));
+            h.addEventListener('pointercancel', () => end(false));
+            h.addEventListener('lostpointercapture', () => end(true));
+            h.addEventListener('dblclick', () => set([...base], 0));
+            h.addEventListener('keydown', (e) => {
+                const pair = units[i] + units[i + 1];
+                const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+                let n = null;
+                if (step) n = units[i] + step;
+                else if (e.key === 'Home') n = MIN;
+                else if (e.key === 'End') n = pair - MIN;
+                else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); set([...base], 0); return; }
+                if (null === n) return;
+                e.preventDefault();
+                n = Math.max(MIN, Math.min(pair - MIN, n));
+                if (n === units[i]) return;
+                const w = [...units];
+                w[i] = n;
+                w[i + 1] = pair - n;
+                set(w, 600);
+            });
+        });
+
+        show(units);
+        if (window.ResizeObserver) new ResizeObserver(place).observe(grid);
+        else window.addEventListener('resize', place);
     };
 
     const unbuild = (layoutLi) => {

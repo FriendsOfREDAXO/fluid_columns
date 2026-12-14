@@ -23,3 +23,12 @@ fluid_columns_be_view_list = Stacked
 fluid_columns_be_editing = “{0}” is being edited …
 fluid_columns_be_dialog_close = Close (like cancel)
 fluid_columns_be_new = New in column {0}
+
+fluid_columns_input_adjustable = Adjustable widths
+fluid_columns_input_widths = Custom column widths
+fluid_columns_input_widths_placeholder = empty = grid widths
+fluid_columns_input_widths_help = Only for grids marked ↔. Units per column, separated by commas, e.g. “8, 4”. The sum must equal the grid's units (usually 12). The grips between the columns in the column view do the same.
+fluid_columns_api_not_adjustable = The widths of this grid cannot be adjusted.
+fluid_columns_api_invalid_widths = The widths do not fit the grid (sum of {0} units, each column at least 1) – the grid widths apply.
+fluid_columns_api_widths_saved = Column widths saved: {0}
+fluid_columns_api_widths_reset = Grid column widths restored.

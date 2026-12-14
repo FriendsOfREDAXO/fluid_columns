@@ -3,6 +3,7 @@
 use KLXM\FluidColumns\Backend;
 use KLXM\FluidColumns\Bloecks;
 use KLXM\FluidColumns\Layout;
+use KLXM\FluidColumns\ModuleInput;
 
 /** @var rex_addon $this */
 
@@ -35,8 +36,9 @@ if (rex::getUser() && 'content' === rex_be_controller::getCurrentPagePart(1)) {
     rex_extension::register('SLICE_ADDED', static function (rex_extension_point $ep) {
         Backend::sliceAdded($ep);
 
-        return $ep->getSubject();
+        return ModuleInput::saveWidths($ep);
     });
+    rex_extension::register('SLICE_UPDATED', ModuleInput::saveWidths(...));
     rex_extension::register('SLICE_DELETED', Backend::heal(...));
     rex_extension::register('STRUCTURE_CONTENT_BEFORE_SLICES', Backend::heal(...), rex_extension::LATE);
 

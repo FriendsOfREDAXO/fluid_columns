@@ -1,9 +1,12 @@
 <?php
 
 use KLXM\FluidColumns\Columns;
+use KLXM\FluidColumns\Layout;
+use KLXM\FluidColumns\Presets;
 
 /**
- * Backend: Spalte eines Blocks wechseln, aus den Spalten lösen, Blöcke und ganze Layouts verschieben.
+ * Backend: Spalte eines Blocks wechseln, aus den Spalten lösen, Blöcke und ganze Layouts verschieben,
+ * Spaltenbreiten eines Layouts speichern (Greifer, per fetch – Antwort als JSON).
  *
  * @internal
  */
@@ -11,7 +14,35 @@ class rex_api_fluid_columns extends rex_api_function
 {
     protected $published = false;
 
+    /** Alle Aktionen ändern Inhalte: nur mit gültigem Token (Links und Greifer bringen es über getUrlParams() mit) */
+    protected function requiresCsrfProtection(): bool
+    {
+        return true;
+    }
+
     public function execute(): rex_api_result
+    {
+        if ('widths' !== rex_request('fc_action', 'string')) {
+            return $this->run();
+        }
+        try {
+            $result = $this->run();
+            $data = ['ok' => true, 'message' => $result->getMessage(), 'widths' => $this->widths];
+            $status = rex_response::HTTP_OK;
+        } catch (rex_api_exception $e) {
+            $data = ['ok' => false, 'message' => $e->getMessage()];
+            $status = rex_response::HTTP_BAD_REQUEST;
+        }
+        rex_response::cleanOutputBuffers();
+        rex_response::setStatus($status);
+        rex_response::sendJson($data);
+        exit;
+    }
+
+    /** @var list<int> gespeicherte Breiten (für die JSON-Antwort) */
+    private array $widths = [];
+
+    private function run(): rex_api_result
     {
         $sliceId = rex_request('slice_id', 'int');
         $sql = rex_sql::factory();
@@ -33,6 +64,12 @@ class rex_api_fluid_columns extends rex_api_function
 
         Columns::forget($articleId, $clang);
         $action = rex_request('fc_action', 'string');
+        if ('widths' === $action) {
+            $message = $this->saveWidths($user, $articleId, $clang, $revision, $sliceId, rex_request('fc_widths', 'string', ''));
+            rex_article_cache::delete($articleId, $clang);
+
+            return new rex_api_result(true, $message);
+        }
         if ('col' === $action) {
             $message = $this->column($articleId, $clang, $revision, $sliceId, rex_request('fc_col', 'int', 0));
         } elseif ('move' === $action) {
@@ -46,6 +83,35 @@ class rex_api_fluid_columns extends rex_api_function
         rex_article_cache::delete($articleId, $clang);
 
         return new rex_api_result(true, $message);
+    }
+
+    private function saveWidths(rex_user $user, int $articleId, int $clang, int $revision, int $sliceId, string $widths): string
+    {
+        // Live-Version nur mit Recht darauf (wie im Core, wenn die Arbeitsversion aktiv ist)
+        if (0 === $revision && rex_plugin::get('structure', 'version')->isAvailable() && !$user->hasPerm('version[live_version]')) {
+            throw new rex_api_exception(rex_i18n::msg('no_rights_to_this_function'));
+        }
+        $entry = Columns::entry($articleId, $clang, $revision, $sliceId);
+        if (!$entry || !$entry['layout']) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_found'));
+        }
+        $preset = Layout::preset((string) $entry['preset']);
+        if (!Presets::adjustable($preset)) {
+            throw new rex_api_exception(rex_i18n::msg('fluid_columns_api_not_adjustable'));
+        }
+        $units = Presets::parseUnits($preset, $widths);
+        if ('' !== trim($widths) && null === $units) {
+            throw new rex_api_exception(rex_i18n::rawMsg('fluid_columns_api_invalid_widths', $preset['steps']));
+        }
+        // Breiten des Rasters werden nicht gespeichert: Ändert sich das Raster, folgt der Block
+        if ($units === Presets::defaultUnits($preset)) {
+            $units = null;
+        }
+        Columns::writeWidths($sliceId, $units ? implode(',', $units) : '');
+        $this->widths = $units ?? Presets::defaultUnits($preset);
+
+        return $units ? rex_i18n::rawMsg('fluid_columns_api_widths_saved', implode(' · ', array_map(static fn (int $u): string => $u . '/' . $preset['steps'], $units)))
+            : rex_i18n::msg('fluid_columns_api_widths_reset');
     }
 
     private function column(int $articleId, int $clang, int $revision, int $sliceId, int $col): string

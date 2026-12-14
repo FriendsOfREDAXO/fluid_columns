@@ -34,7 +34,16 @@ final class Backend
     {
         if ($entry['layout']) {
             $preset = Layout::preset((string) $entry['preset']);
-            $attr = 'data-fc-layout="' . $entry['id'] . '" data-fc-widths="' . implode(',', $preset['widths']) . '" class="fc-be-layout ';
+            $attr = 'data-fc-layout="' . $entry['id'] . '" ';
+            if (Presets::adjustable($preset)) {
+                // Greifer in der Spaltenansicht: Breiten in Einheiten, Raster-Breiten fürs Zurücksetzen, Speicher-URL
+                $api = \rex_url::backendController(['page' => 'content/edit', 'fc_action' => 'widths', 'slice_id' => $entry['id']] + \rex_api_fluid_columns::getUrlParams(), false);
+                $attr .= 'data-fc-widths="' . implode(',', Presets::units($preset, $entry['widths'])) . '" data-fc-default="' . implode(',', Presets::defaultUnits($preset))
+                    . '" data-fc-steps="' . $preset['steps'] . '" data-fc-api="' . rex_escape($api) . '" ';
+            } else {
+                $attr .= 'data-fc-widths="' . implode(',', $preset['widths']) . '" ';
+            }
+            $attr .= 'class="fc-be-layout ';
         } elseif ($entry['parent'] > 0) {
             $layout = Columns::entry($articleId, $clang, $revision, $entry['parent']);
             $preset = Layout::preset((string) ($layout['preset'] ?? ''));
@@ -55,12 +64,13 @@ final class Backend
     public static function layoutPreview(int $articleId, int $clang, int $revision, int $layoutId, array $preset, rex_article_content_editor $editor): string
     {
         $children = Columns::children($articleId, $clang, $revision, $layoutId);
+        $entry = Columns::entry($articleId, $clang, $revision, $layoutId);
+        $widths = Presets::adjustable($preset) ? Presets::units($preset, (string) ($entry['widths'] ?? '')) : $preset['widths'];
         $byCol = array_fill(1, $preset['columns'], []);
         foreach ($children as $child) {
             $byCol[max(1, min($preset['columns'], $child['col']))][] = $child;
         }
 
-        $entry = Columns::entry($articleId, $clang, $revision, $layoutId);
         $ctype = (int) ($entry['ctype'] ?? 1);
         $insertBefore = self::sliceAfterGroup($articleId, $clang, $revision, $layoutId);
         $modules = self::allowedModules($editor, $ctype);
@@ -73,7 +83,7 @@ final class Backend
             . '</div></div>';
         $html .= '<div class="fc-be-preview-cols">';
         foreach ($byCol as $col => $list) {
-            $grow = $preset['widths'][$col - 1] ?? 1;
+            $grow = $widths[$col - 1] ?? 1;
             $html .= '<div class="fc-be-preview-col fc-be-col-' . $col . '" data-fc-col="' . $col . '" style="flex-grow:' . (int) $grow . '">';
             $html .= '<strong>' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_column', $col)) . '</strong>';
             if ($list) {

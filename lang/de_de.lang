@@ -23,3 +23,12 @@ fluid_columns_be_view_list = Untereinander
 fluid_columns_be_editing = „{0}“ wird bearbeitet …
 fluid_columns_be_dialog_close = Schließen (wie Abbrechen)
 fluid_columns_be_new = Neu in Spalte {0}
+
+fluid_columns_input_adjustable = Breiten verstellbar
+fluid_columns_input_widths = Eigene Spaltenbreiten
+fluid_columns_input_widths_placeholder = leer = Breiten des Rasters
+fluid_columns_input_widths_help = Nur bei Rastern mit ↔. Einheiten je Spalte, durch Komma getrennt, z. B. „8, 4“. Die Summe muss die Einheiten des Rasters ergeben (meist 12). Gleiches geht mit den Greifern zwischen den Spalten in der Spaltenansicht.
+fluid_columns_api_not_adjustable = Bei diesem Raster lassen sich die Breiten nicht verstellen.
+fluid_columns_api_invalid_widths = Die Breiten passen nicht zum Raster (Summe {0} Einheiten, jede Spalte mindestens 1) – es gelten die Breiten des Rasters.
+fluid_columns_api_widths_saved = Spaltenbreiten gespeichert: {0}
+fluid_columns_api_widths_reset = Spaltenbreiten des Rasters wiederhergestellt.

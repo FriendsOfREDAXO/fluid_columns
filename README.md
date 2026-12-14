@@ -86,6 +86,37 @@ Ab bloecks 5.4.0 bleiben ein Spalten-Block und seine Blöcke immer beisammen:
 
 Mit älteren bloecks-Versionen lassen sich Spalten-Blöcke weder kopieren, ausschneiden noch ziehen.
 
+### Spaltenbreiten mit Greifern
+
+Bei Rastern mit verstellbaren Breiten (in der Auswahl mit **↔** markiert) sitzt in der Spaltenansicht zwischen zwei
+Spalten ein **Greifer**. Er rastet in den Einheiten des Rasters ein (meist Zwölftel), die Nachbarspalte gleicht aus.
+Über jeder Spalte steht ihre Breite, z. B. „6/12“. Gespeichert wird sofort, nur für diesen einen Spalten-Block.
+
+- **Ziehen** mit Maus, Stift oder Finger
+- **Tastatur:** Greifer mit Tab ansteuern, ← → (oder ↑ ↓) je eine Einheit, Pos1/Ende bis zum Anschlag. Gespeichert wird
+  kurz nach der letzten Taste. Bildschirmleser sagen die Breiten beider Spalten an.
+- **Doppelklick oder Entf:** zurück zu den Breiten des Rasters
+- Jede Spalte bleibt mindestens eine Einheit breit. In schmalen Fenstern stehen die Spalten untereinander, dort gibt es
+  keine Greifer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-dark.png">
+  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten.png" alt="Spaltenansicht mit drei Spalten 3/12, 6/12 und 3/12, zwischen den Spalten je ein Greifer, der erste hervorgehoben" width="720">
+</picture>
+
+Dieselben Breiten lassen sich im Formular des Spalten-Blocks auch als Zahlen eintragen („9, 3“). Leer bedeutet:
+Breiten des Rasters. Passt die Eingabe nicht zum Raster (Summe, Spaltenzahl), gelten die Breiten des Rasters und es
+erscheint ein Hinweis.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-formular-dark.png">
+  <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-formular.png" alt="Formular des Spalten-Blocks: Raster-Karten, verstellbare mit ↔ markiert, darunter das Feld Eigene Spaltenbreiten mit 9, 3" width="560">
+</picture>
+
+Die Breiten stehen am Slice (`fluid_widths`) und wandern mit beim Kopieren (auch mit bloecks), in die Arbeitsversion
+und zurück. Wechselt das Raster eines Blocks, gelten wieder die Breiten des neuen Rasters, sofern die eigenen nicht
+passen. Wer die Live-Version nicht bearbeiten darf, kann dort auch keine Breiten ändern.
+
 ## Raster
 
 Unter **Spalten → Raster** (Admin) legt ihr fest, welche Raster es gibt und welches HTML auf der Website entsteht. Die
@@ -110,7 +141,8 @@ Im Spalten-Block wählt die Redaktion das Raster als Karte mit Vorschau der Brei
   <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen im Spalten-Block" width="560">
 </picture>
 
-Mitgeliefert sind fünf Raster mit eigenem, schlankem CSS (`fc-grid`, unter **Einstellungen** abschaltbar). Mit eigenem
+Mitgeliefert sind fünf Raster mit eigenem, schlankem CSS (`fc-grid`, unter **Einstellungen** abschaltbar), alle mit
+verstellbaren Breiten. Mit eigenem
 Markup (UIkit, Bootstrap …) braucht es dieses CSS nicht. Mehr Blöcke als Spalten im Raster (etwa nach einem Wechsel von
 drei auf zwei Spalten): Sie stehen in der letzten Spalte, es geht nichts verloren.
 
@@ -118,6 +150,52 @@ drei auf zwei Spalten): Sie stehen in der letzten Spalte, es geht nichts verlore
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/einstellungen-dark.png">
   <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/einstellungen.png" alt="Einstellungen: CSS für die mitgelieferten Raster einbinden" width="720">
 </picture>
+
+### Verstellbare Breiten im Raster
+
+Ein Raster wird verstellbar, sobald im HTML die Breiten als Platzhalter stehen. Dazu gehört unter „Einheiten“ die Summe
+aller Spalten:
+
+| Platzhalter | ergibt | Beispiel bei 8 von 12 |
+|---|---|---|
+| `{{w1}}` … `{{w4}}` | Anzahl Einheiten | `8` |
+| `{{w1:frac}}` … `{{w4:frac}}` | gekürzter Bruch | `2-3` |
+
+**Tailwind** (12 Einheiten):
+
+```html
+<div class="grid gap-8 md:grid-cols-12">
+    <div class="md:col-span-{{w1}}">{{col1}}</div>
+    <div class="md:col-span-{{w2}}">{{col2}}</div>
+</div>
+```
+
+Tailwind erzeugt nur Klassen, die es im Quelltext findet. `md:col-span-{{w1}}` erkennt es nicht, deshalb gehören
+`md:col-span-1` bis `md:col-span-12` in die Safelist (Tailwind 4: `@source inline("md:col-span-{1..12}");`).
+
+**Bootstrap** (12 Einheiten): `<div class="col-md-{{w1}}">{{col1}}</div>` in einer `row`.
+
+**UIkit** (6 Einheiten): UIkit kennt Halbe, Drittel, Viertel, Fünftel und Sechstel, aber keine Zwölftel. Mit
+6 Einheiten und dem Bruch entstehen nur Klassen, die es gibt (`1-6`, `1-3`, `1-2`, `2-3`, `5-6`):
+
+```html
+<div class="uk-grid" uk-grid>
+    <div class="uk-width-{{w1:frac}}@m">{{col1}}</div>
+    <div class="uk-width-{{w2:frac}}@m">{{col2}}</div>
+</div>
+```
+
+**Eigenes CSS** (12 Einheiten, so sind die mitgelieferten Raster gebaut):
+
+```html
+<div class="fc-grid fc-grid--12 fc-grid--cols-2">
+    <div class="fc-col fc-span-{{w1}}">{{col1}}</div>
+    <div class="fc-col fc-span-{{w2}}">{{col2}}</div>
+</div>
+```
+
+„Breiten“ sind die Startwerte (z. B. `2 1` → 8 und 4 von 12). Raster ohne diese Platzhalter, etwa aus Gridblock
+übernommene, bleiben fest: Ihre Breiten gelten nur für die Vorschau im Backend.
 
 ## Hell und dunkel
 
@@ -128,6 +206,7 @@ Spalten-Blöcke und Spalten, wie in fluid.
 |---|---|
 | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/spalten.png" alt="Spaltenansicht hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/spalten-dark.png" alt="Spaltenansicht dunkel" width="380"> |
 | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/dialog.png" alt="Dialog hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/dialog-dark.png" alt="Dialog dunkel" width="380"> |
+| <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten.png" alt="Greifer hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/breiten-dark.png" alt="Greifer dunkel" width="380"> |
 | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen hell" width="380"> | <img src="https://raw.githubusercontent.com/KLXM/fluid_columns/assets/raster-waehlen-dark.png" alt="Raster wählen dunkel" width="380"> |
 
 ## Spalten-Modul erweitern (Section, Container …)
