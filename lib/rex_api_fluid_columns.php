@@ -192,6 +192,9 @@ class rex_api_fluid_columns extends rex_api_function
             return rex_i18n::msg('fluid_columns_api_released');
         }
 
+        if (!Columns::isAllowed($entry['module_id'])) {
+            throw new rex_api_exception(rex_i18n::rawMsg('fluid_columns_api_not_allowed', Columns::moduleName($entry['module_id'])));
+        }
         $inGroup = $entry['parent'] > 0
             || ($index > 0 && ($list[$index - 1]['layout'] || $list[$index - 1]['parent'] > 0));
         if (!$inGroup) {

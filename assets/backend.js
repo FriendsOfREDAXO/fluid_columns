@@ -146,7 +146,7 @@
             ul.className = 'rex-slices fc-be-gcol-list';
             if (zones()) {
                 ul.dataset.bloecksDropzone = `fluid_columns:${id}:${i + 1}`;
-                ul.dataset.bloecksReject = '.fc-be-layout';
+                ul.dataset.bloecksReject = '.fc-be-layout, .fc-be-excluded';
             }
             const foot = document.createElement('div');
             foot.className = 'fc-be-gcol-foot';

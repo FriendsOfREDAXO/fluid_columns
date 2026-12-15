@@ -45,6 +45,44 @@ final class Columns
         return $moduleId > 0 && $moduleId === self::layoutModuleId();
     }
 
+    /** @var array<int, bool> */
+    private static array $allowed = [];
+
+    /**
+     * Darf das Modul in einer Spalte stehen? Ausgeschlossen werden Module unter Spalten → Einstellungen
+     * (gespeichert per Modul-Schlüssel, ohne Schlüssel per ID) oder per Extension Point:
+     *
+     *     rex_extension::register('FLUID_COLUMNS_MODULE_ALLOWED', static fn (rex_extension_point $ep) =>
+     *         'hero' === $ep->getParam('module_key') ? false : $ep->getSubject());
+     */
+    public static function isAllowed(int $moduleId): bool
+    {
+        if (isset(self::$allowed[$moduleId])) {
+            return self::$allowed[$moduleId];
+        }
+        $key = self::moduleKey($moduleId);
+        $excluded = array_map('strval', (array) \rex_addon::get('fluid_columns')->getConfig('excluded_modules', []));
+        $allowed = !self::isLayoutModule($moduleId) && !in_array('' !== $key ? $key : (string) $moduleId, $excluded, true) && !in_array((string) $moduleId, $excluded, true);
+
+        return self::$allowed[$moduleId] = (bool) \rex_extension::registerPoint(new \rex_extension_point('FLUID_COLUMNS_MODULE_ALLOWED', $allowed, [
+            'module_id' => $moduleId,
+            'module_key' => $key,
+        ]));
+    }
+
+    public static function moduleKey(int $moduleId): string
+    {
+        static $keys = null;
+        if (null === $keys) {
+            $keys = [];
+            foreach (rex_sql::factory()->getArray('SELECT id, `key` FROM ' . rex::getTable('module')) as $row) {
+                $keys[(int) $row['id']] = (string) $row['key'];
+            }
+        }
+
+        return $keys[$moduleId] ?? '';
+    }
+
     /**
      * Slices eines Artikels je ctype, sortiert, mit Eltern-Layout (`parent`) und Spalte.
      *
@@ -174,6 +212,7 @@ final class Columns
         // gefolgt von einem Block mit Spalte, kommt in die Gruppe – die Blöcke dahinter bleiben dann in ihr
         // (früher wurden beide Regeln auf dem alten Stand geprüft: der eine kam hinein, der andere flog hinaus).
         $changes = [];
+        $moves = [];
         foreach (self::map($articleId, $clang, $revision) as $list) {
             $inGroup = false;
             $n = count($list);
@@ -191,11 +230,47 @@ final class Columns
                 }
                 $next = $list[$i + 1] ?? null;
                 if ($inGroup && $next && !$next['layout'] && $next['col'] > 0) {
+                    if (!self::isAllowed($e['module_id'])) {
+                        // ausgeschlossenes Modul zwischen Blöcken einer Gruppe: hinter die Gruppe statt in die Spalte
+                        $moves[] = [$e['ctype'], $e['id']];
+                        continue;
+                    }
                     $changes[$e['id']] = $next['col'];
                     continue;
                 }
                 $inGroup = false;
             }
+        }
+        if ($moves) {
+            self::snapshot($articleId, $clang, $revision, 'heal');
+            $map = self::map($articleId, $clang, $revision);
+            foreach ($moves as [$ctype, $id]) {
+                $ids = array_column($map[$ctype] ?? [], 'id');
+                $from = array_search($id, $ids, true);
+                if (false === $from) {
+                    continue;
+                }
+                // Ende der Gruppe: letzter Block mit Spalte direkt danach
+                $to = $from;
+                for ($j = $from + 1, $n = count($map[$ctype]); $j < $n; ++$j) {
+                    $e = $map[$ctype][$j];
+                    if ($e['layout'] || ($e['col'] <= 0 && !in_array($e['id'], array_column($moves, 1), true))) {
+                        break;
+                    }
+                    $to = $j;
+                }
+                array_splice($ids, $from, 1);
+                array_splice($ids, $to, 0, [$id]);
+                $sql = rex_sql::factory();
+                foreach ($ids as $p => $sid) {
+                    $sql->setQuery('UPDATE ' . rex::getTable('article_slice') . ' SET priority = ? WHERE id = ?', [$p + 1, $sid]);
+                }
+                self::forget($articleId, $clang);
+                $map = self::map($articleId, $clang, $revision);
+            }
+            rex_article_cache::delete($articleId, $clang);
+
+            return count($moves) + self::heal($articleId, $clang, $revision);
         }
 
         if ($changes) {

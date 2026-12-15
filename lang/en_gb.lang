@@ -3,6 +3,7 @@ fluid_columns_be_overflow = saved for column {0}, shown in the last one
 fluid_columns_be_column = Column {0}
 fluid_columns_be_empty = still empty
 fluid_columns_be_add = Add block to column {0}
+fluid_columns_be_add_short = + Block
 fluid_columns_be_to_col = → Column {0}
 fluid_columns_be_release = Move out of the columns
 fluid_columns_be_col_menu = Column
@@ -36,3 +37,5 @@ fluid_columns_api_widths_reset = Grid column widths restored.
 
 fluid_columns_api_order_changed = The columns have changed in the meantime – please reload the page.
 fluid_columns_be_parent_offline = column block offline
+fluid_columns_be_excluded = module is excluded from columns
+fluid_columns_api_not_allowed = “{0}” can't be placed in a column.

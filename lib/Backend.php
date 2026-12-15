@@ -59,8 +59,16 @@ final class Backend
             if ($parentOffline) {
                 $label .= ' · ' . rex_i18n::rawMsg('fluid_columns_be_parent_offline');
             }
+            // Modul inzwischen für Spalten ausgeschlossen: bleibt stehen, wird aber gekennzeichnet
+            $excluded = !Columns::isAllowed($entry['module_id']);
+            if ($excluded) {
+                $label .= ' · ' . rex_i18n::rawMsg('fluid_columns_be_excluded');
+            }
             $attr = 'data-fc-parent="' . $entry['parent'] . '" data-fc-col="' . $col . '" data-fc-label="' . rex_escape($label) . '" class="fc-be-child fc-be-col-' . $col . ' '
-                . ($parentOffline ? 'fc-be-parent-offline ' : '');
+                . ($parentOffline ? 'fc-be-parent-offline ' : '') . ($excluded ? 'fc-be-excluded ' : '');
+        } elseif (!Columns::isAllowed($entry['module_id'])) {
+            // nicht für Spalten: beim Ziehen keine Ablage in Spalten (bloecks-Ablageflächen)
+            $attr = 'class="fc-be-excluded ';
         } else {
             return $subject;
         }
@@ -130,7 +138,9 @@ final class Backend
                 }
                 $fragment = new \rex_fragment();
                 $fragment->setVar('block', true);
-                $fragment->setVar('button_label', rex_i18n::rawMsg('fluid_columns_be_add', $col));
+                // Schmale Spalten: Kurzform „+ Block“ (Umschaltung per Container-Query in backend.css), Langform bleibt für Screenreader
+                $fragment->setVar('button_label', '<span class="fc-be-add-long">' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_add', $col)) . '</span>'
+                    . '<span class="fc-be-add-short" aria-hidden="true">' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_add_short')) . '</span>', false);
                 $fragment->setVar('items', $items, false);
                 $html .= '<div class="fc-be-add" data-fc-add>' . $fragment->parse('module_select.php') . '</div>';
             }
@@ -148,7 +158,7 @@ final class Backend
         $out = [];
         foreach (rex_sql::factory()->getArray('SELECT id, `key`, name FROM ' . rex::getTable('module') . ' ORDER BY name') as $m) {
             $id = (int) $m['id'];
-            if (Columns::isLayoutModule($id) || !$user->getComplexPerm('modules')->hasPerm($id)) {
+            if (!Columns::isAllowed($id) || !$user->getComplexPerm('modules')->hasPerm($id)) {
                 continue;
             }
             if (!rex_template::hasModule($editor->template_attributes ?? [], $ctype, $id)) {
@@ -228,7 +238,7 @@ final class Backend
                 }
             }
         }
-        if ($col > 0 && !Columns::isLayoutModule((int) $ep->getParam('module_id'))) {
+        if ($col > 0 && Columns::isAllowed((int) $ep->getParam('module_id'))) {
             Columns::writeColumn($sliceId, $col);
             Columns::forget($articleId, $clang);
         }
@@ -308,13 +318,13 @@ final class Backend
             $layout = Columns::entry($articleId, $clang, $revision, $entry['parent']);
             $preset = Layout::preset((string) ($layout['preset'] ?? ''));
             for ($c = 1; $c <= $preset['columns']; ++$c) {
-                if ($c === $entry['col']) {
+                if ($c === $entry['col'] || !Columns::isAllowed($entry['module_id'])) {
                     continue;
                 }
                 $actions[] = self::button(rex_i18n::rawMsg('fluid_columns_be_to_col', $c), $url(['fc_action' => 'col', 'fc_col' => $c, 'slice_id' => $sliceId]), 'fa-columns', false, true);
             }
             $actions[] = self::button(rex_i18n::msg('fluid_columns_be_release'), $url(['fc_action' => 'col', 'fc_col' => 0, 'slice_id' => $sliceId]), 'fa-level-up', true, true);
-        } elseif ($index > 0 && ($list[$index - 1]['layout'] || $list[$index - 1]['parent'] > 0)) {
+        } elseif ($index > 0 && ($list[$index - 1]['layout'] || $list[$index - 1]['parent'] > 0) && Columns::isAllowed($entry['module_id'])) {
             // Block direkt nach einem Layout: kann in dessen Spalten wandern
             $layoutId = $list[$index - 1]['layout'] ? $list[$index - 1]['id'] : $list[$index - 1]['parent'];
             $layout = Columns::entry($articleId, $clang, $revision, $layoutId);

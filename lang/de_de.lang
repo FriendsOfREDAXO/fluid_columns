@@ -3,6 +3,7 @@ fluid_columns_be_overflow = gespeichert für Spalte {0}, steht in der letzten
 fluid_columns_be_column = Spalte {0}
 fluid_columns_be_empty = noch leer
 fluid_columns_be_add = Block in Spalte {0} hinzufügen
+fluid_columns_be_add_short = + Block
 fluid_columns_be_to_col = → Spalte {0}
 fluid_columns_be_release = Aus den Spalten lösen
 fluid_columns_be_col_menu = Spalte
@@ -36,3 +37,5 @@ fluid_columns_api_widths_reset = Spaltenbreiten des Rasters wiederhergestellt.
 
 fluid_columns_api_order_changed = Die Spalten haben sich inzwischen geändert – bitte die Seite neu laden.
 fluid_columns_be_parent_offline = Spalten-Block offline
+fluid_columns_be_excluded = Modul ist für Spalten ausgeschlossen
+fluid_columns_api_not_allowed = „{0}“ lässt sich nicht in eine Spalte setzen.
