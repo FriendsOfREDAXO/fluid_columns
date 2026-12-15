@@ -37,3 +37,5 @@ fluid_columns_api_widths_reset = Spaltenbreiten des Rasters wiederhergestellt.
 
 fluid_columns_api_order_changed = Die Spalten haben sich inzwischen geändert – bitte die Seite neu laden.
 fluid_columns_be_parent_offline = Spalten-Block offline
+fluid_columns_be_excluded = Modul ist für Spalten ausgeschlossen
+fluid_columns_api_not_allowed = „{0}“ lässt sich nicht in eine Spalte setzen.

@@ -189,7 +189,8 @@ final class Bloecks
                 continue;
             }
             $col = 0;
-            if ($layout > 0 && preg_match('/^fluid_columns:(\d+):(\d+)$/', (string) ($zones[$id] ?? ''), $m) && (int) $m[1] === $layout) {
+            if ($layout > 0 && preg_match('/^fluid_columns:(\d+):(\d+)$/', (string) ($zones[$id] ?? ''), $m) && (int) $m[1] === $layout
+                && Columns::isAllowed($entry['module_id'])) {
                 $col = (int) $m[2];
             }
             if (0 === $col) {

@@ -233,6 +233,61 @@ Spalten-Blöcke und Spalten, wie in fluid.
 | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten.png" alt="Greifer hell" width="380"> | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/breiten-dark.png" alt="Greifer dunkel" width="380"> |
 | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-waehlen.png" alt="Raster wählen hell" width="380"> | <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/fluid_columns/assets/raster-waehlen-dark.png" alt="Raster wählen dunkel" width="380"> |
 
+## Module, die nicht in Spalten gehören
+
+Manche Module passen nicht in eine Spalte, etwa ein Bühnenbild über die volle Breite oder ein Slider mit eigenem Raster. Unter **Spalten → Einstellungen → „Nicht in Spalten“** lassen sie sich ausschließen. Gespeichert wird der Modul-Schlüssel, bei Modulen ohne Schlüssel die ID.
+
+Ausgeschlossene Module
+
+- fehlen bei **„Block in Spalte … hinzufügen“** (auch mit module_organizer, der dieselbe Liste bekommt),
+- bekommen im Menü keinen Eintrag **„Spalte ▾“**, die API lehnt das Verschieben in eine Spalte ab,
+- werden beim Ziehen mit bloecks von den Spalten nicht angenommen,
+- landen nicht versehentlich in einer Gruppe: Wird ein solcher Block zwischen zwei Blöcke einer Spalte gezogen oder eingefügt, schiebt fluid_columns ihn hinter die Spalten.
+
+Blöcke, die schon in einer Spalte stehen, bleiben dort und sind im Backend mit „Modul ist für Spalten ausgeschlossen“ gekennzeichnet. So ändert sich an bestehenden Seiten nichts, nur weil ein Modul neu ausgeschlossen wird.
+
+Per Code geht es über den Extension Point `FLUID_COLUMNS_MODULE_ALLOWED` (Subjekt `bool`, Parameter `module_id` und `module_key`):
+
+```php
+rex_extension::register('FLUID_COLUMNS_MODULE_ALLOWED', static function (rex_extension_point $ep) {
+    return 'hero' === $ep->getParam('module_key') ? false : $ep->getSubject();
+});
+```
+
+## Module erkennen, dass sie in einer Spalte stehen
+
+Mit `FriendsOfRedaxo\FluidColumns\Context` fragt ein Modul ab, ob es in einer Spalte steht, und blendet zum Beispiel eine Einstellung „volle Breite“ aus oder verzichtet auf seinen Container.
+
+```php
+<?php
+use FriendsOfRedaxo\FluidColumns\Context;
+
+// Modulausgabe: $this übergeben – gilt auf der Website, in der Vorschau und im Backend
+if (Context::inColumn($this)) {
+    echo '<div class="teaser">…</div>';               // ohne eigenen Container
+} else {
+    echo '<div class="uk-container"><div class="teaser">…</div></div>';
+}
+```
+
+```php
+<?php
+// Moduleingabe: ohne Argument – beim Bearbeiten und bei „Block in Spalte … hinzufügen“
+if (!\FriendsOfRedaxo\FluidColumns\Context::inColumn()) {
+    // Feld „volle Breite“ nur außerhalb der Spalten anbieten
+}
+```
+
+| Methode | Rückgabe |
+|---|---|
+| `Context::inColumn($this)` | `true`, wenn der Block in einer Spalte steht |
+| `Context::column($this)` | Nummer der Spalte (1–4), sonst `0` |
+| `Context::columns($this)` | Anzahl der Spalten des Rasters, sonst `0` |
+| `Context::share($this)` | Anteil der Spalte an der Breite, z. B. `0.5` bei 50 / 50 oder `0.3333` bei 4 von 12 Einheiten; außerhalb `1.0` |
+| `Context::layout($this)` | Slice-ID des Spalten-Blocks, sonst `0` |
+
+Ohne Argument gilt auf der Website der Block, den das Spalten-Modul gerade ausgibt, im Backend der Block im Formular. `share()` berücksichtigt eigene Spaltenbreiten (Greifer bzw. „Eigene Spaltenbreiten“), etwa um Bildgrößen passend zu wählen.
+
 ## Spalten-Modul erweitern (Section, Container …)
 
 „Spalten“ ist ein normales Modul. Wer Einstellungen für den ganzen Block braucht – Hintergrund der Section,

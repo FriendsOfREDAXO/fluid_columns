@@ -39,7 +39,17 @@ final class Layout
             if (1 !== $child['status']) {
                 continue;
             }
-            $columns[$child['col']] = ($columns[$child['col']] ?? '') . self::renderSlice($articleId, $clang, $revision, $child['id']);
+            $context = Context::forLayout($articleId, $clang, $revision, $sliceId, $child['col']);
+            if ($context) {
+                Context::push($context);
+            }
+            try {
+                $columns[$child['col']] = ($columns[$child['col']] ?? '') . self::renderSlice($articleId, $clang, $revision, $child['id']);
+            } finally {
+                if ($context) {
+                    Context::pop();
+                }
+            }
         }
 
         if (str_contains($preset['markup'], 'fc-grid')) {

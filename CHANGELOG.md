@@ -2,6 +2,8 @@
 
 ## 1.0.0-beta7
 
+- **Module für Spalten ausschließen:** Einstellungen → „Nicht in Spalten“ oder Extension Point `FLUID_COLUMNS_MODULE_ALLOWED`. Ausgeschlossene Module fehlen bei „Block in Spalte … hinzufügen“ und im Menü „Spalte“, die API und die bloecks-Ablageflächen lehnen sie ab; zwischen Spaltenblöcke gezogen, landen sie hinter den Spalten. Bestehende Blöcke in Spalten bleiben und werden gekennzeichnet
+- **Spalten-Kontext für Module:** `Context::inColumn()`, `column()`, `columns()`, `share()` und `layout()` – in Modulausgabe (mit `$this`, Website und Backend) und Moduleingabe, z. B. um „volle Breite“ oder den Container in Spalten wegzulassen
 - Schmale Spalten in der Spaltenansicht: Der Knopf „Block in Spalte … hinzufügen“ ragte über die Spalte hinaus. Ab einer Spaltenbreite unter 260 px steht dort nur „+ Block“; Screenreader lesen weiterhin den vollen Text
 
 ## 1.0.0-beta6
