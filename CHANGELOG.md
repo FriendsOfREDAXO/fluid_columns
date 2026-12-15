@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta7
+
+- Schmale Spalten in der Spaltenansicht: Der Knopf „Block in Spalte … hinzufügen“ ragte über die Spalte hinaus. Ab einer Spaltenbreite unter 260 px steht dort nur „+ Block“; Screenreader lesen weiterhin den vollen Text
+
 ## 1.0.0-beta6
 
 - Ruhigere Spaltenansicht: Spalten mit feiner durchgehender Linie statt gestricheltem Rahmen, Blöcke eines offline geschalteten Spalten-Blocks nur gedimmt ohne Rahmen. Gestrichelt bleiben nur die Ablageziele beim Ziehen

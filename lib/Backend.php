@@ -130,7 +130,9 @@ final class Backend
                 }
                 $fragment = new \rex_fragment();
                 $fragment->setVar('block', true);
-                $fragment->setVar('button_label', rex_i18n::rawMsg('fluid_columns_be_add', $col));
+                // Schmale Spalten: Kurzform „+ Block“ (Umschaltung per Container-Query in backend.css), Langform bleibt für Screenreader
+                $fragment->setVar('button_label', '<span class="fc-be-add-long">' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_add', $col)) . '</span>'
+                    . '<span class="fc-be-add-short" aria-hidden="true">' . rex_escape(rex_i18n::rawMsg('fluid_columns_be_add_short')) . '</span>', false);
                 $fragment->setVar('items', $items, false);
                 $html .= '<div class="fc-be-add" data-fc-add>' . $fragment->parse('module_select.php') . '</div>';
             }
